@@ -111,7 +111,3 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .md code{font-size:12px;padding:1px 5px;border-radius:4px;background:light-dark(#e8edf4,#1a2539)}
 details.card summary{list-style:none}details.card summary::-webkit-details-marker{display:none}details.card summary::before{content:'▸ ';color:var(--mute)}details.card[open] summary::before{content:'▾ '}
 
-.pdfmode{position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#111;--ink:#111;--mute:#555;--line:#d6dbe3;--panel:#fff;--bg:#fff;color-scheme:light}
-.pdfmode .report{border:0;padding:24px;max-width:none;background:#fff;color:#111}.pdfmode .card{background:#fff;border-color:#d6dbe3;color:#111}
-.pdfmode table{font-size:11px}.pdfmode th,.pdfmode td{color:#111;border-color:#d6dbe3}.pdfmode .note{color:#555}.pdfmode .k6{grid-template-columns:repeat(3,minmax(0,1fr))}
-.pdfmode .bar div{background:#e8edf4}.pdfmode .tg{border:1px solid currentColor}
