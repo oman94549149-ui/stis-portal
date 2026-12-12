@@ -35,9 +35,9 @@ function apiView(){
   return `<h1>API Center</h1><p class="lead">Live checks on every service the portal uses, a console for querying the transformer database, and your own REST endpoints.</p>
   <div class="grid two">
    <div class="card"><div class="wshead" style="margin:0 0 6px"><h3 style="margin:0">Service health</h3><div class="sp"><button class="btn" data-api="check">Run checks</button></div></div><div id="chk">${checkRows()}</div></div>
-   <div class="card"><h3>Automation</h3>${appsIn('api').map(a=>`<div class="row"><span class="dot" style="background:var(--off)"></span><div><b>${esc(a.name)}</b><div class="note">${esc(a.desc)}</div><div class="note">Runs on Make.com whenever a Survey123 inspection is submitted. Make.com does not let other sites check its scenarios.</div></div><small><a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">Open</a></small></div>`).join('')}
-   <h3 style="margin-top:18px">Data source</h3><p class="note" style="word-break:break-all;margin:0">${esc(FS)}</p></div>
+   <div class="card"><h3>Data source</h3><p class="note" style="word-break:break-all;margin:0">${esc(FS)}</p><p class="note">Layer 1: TX (transformers) · Table 2: Inspections · related by GlobalID_1 = TX_GUID</p></div>
   </div>
+  <div style="margin-top:16px">${makeFlow()}</div>
   <div class="card f" style="margin-top:16px"><h3>Query console · ArcGIS REST</h3>
    <div class="exf"><div><label for="qL">Layer</label><select id="qL">${L.map(([v,l])=>`<option value="${v}" ${v===QC.layer?'selected':''}>${l}</option>`).join('')}</select></div>
    <div style="grid-column:span 2"><label for="qW">Where</label><input id="qW" value="${esc(QC.where)}" placeholder="1=1"></div>
@@ -57,3 +57,33 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-api],[data
   if(b.dataset.qp){$('qW').value=b.dataset.qp;$('qL').value=b.dataset.ql;$('qF').value='*';QC={layer:b.dataset.ql,where:b.dataset.qp,fields:'*',n:+$('qN').value};runQuery()}
   if(b.dataset.apitest!==undefined)testEndpoint(+b.dataset.apitest,b);
 });
+
+// Make.com scenario, drawn like the Make editor. "Run demo" animates one run using the latest real inspection.
+const MK_STEPS=[
+ {n:2,app:'Survey123',op:'Watch survey',col:'#2e8b3e',icon:'form',trig:true,out:i=>`New submission: ${txLabel(i)} · ${i.tx.dist} · ${fmtD(i.INSP_DATE)}`},
+ {n:3,app:'Survey123',op:'Create report',col:'#2e8b3e',icon:'doc',out:i=>`Report generated from the "Transformer Inspection Report" template (Health Index ${i.HEALTH_IDX}, Risk Score ${i.RISK_SCORE})`},
+ {n:4,app:'HTTP',op:'Download a file',col:'#1a73e8',icon:'globe',out:()=>`PDF report downloaded`},
+ {n:5,app:'Gmail',op:'Send an email',col:'#e5484d',icon:'mail',out:i=>`Report emailed to the inspector's address recorded in Survey123`}
+];
+const MKI={form:'<rect x="7" y="4" width="14" height="20" rx="2"/><path d="M10 10h8M10 14h8M10 18h5"/>',doc:'<path d="M8 4h9l4 4v16H8z"/><path d="M16 4v5h5M11 15l2 2 4-4"/>',globe:'<circle cx="14" cy="14" r="9"/><path d="M5 14h18M14 5c-4 5-4 13 0 18M14 5c4 5 4 13 0 18"/>',mail:'<rect x="5" y="8" width="18" height="13" rx="2"/><path d="M5 9l9 7 9-7"/>'};
+function makeFlow(){
+  const a=appsIn('api')[0];
+  return `<div class="card"><div class="wshead" style="margin:0 0 10px"><div><h3 style="margin:0">Automated reporting · Make.com</h3><div class="note">Scenario "Integration Survey123" · runs immediately as data arrives</div></div><div class="sp"><button class="btn pri" data-mk="run">Run demo</button>${a?`<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">${ic('ext')}Open in Make.com</a>`:''}</div></div>
+  <div class="mkc"><div class="mkrow">${MK_STEPS.map((st,k)=>`${k?`<div class="mkl" id="mkl${k}"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>`:''}<div class="mkm" id="mkm${k}"><div class="mkb" style="--c:${st.col}"><svg viewBox="0 0 28 28">${MKI[st.icon]}</svg>${st.trig?'<span class="mkt">⚡</span>':''}<span class="mkok">✓</span></div><div class="mkn">${esc(st.app)} <span>${st.n}</span></div><div class="mko">${esc(st.op)}</div></div>`).join('')}</div></div>
+  <div id="mklog" class="mklog"><p class="note">Run demo plays one run of the scenario using the latest inspection in ArcGIS. It does not send an email: the real scenario runs only on Make.com.</p></div></div>`;
+}
+let MKRUN=false;
+async function mkRun(){
+  if(MKRUN)return;MKRUN=true;const D=await ensureData();const i=D.ins[0];const log=$('mklog');if(!log){MKRUN=false;return}
+  log.innerHTML='';document.querySelectorAll('.mkm').forEach(m=>m.classList.remove('done','act'));document.querySelectorAll('.mkl').forEach(l=>l.classList.remove('flow'));
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  for(let k=0;k<MK_STEPS.length;k++){
+    if(!$('mklog'))break;
+    if(k){$('mkl'+k).classList.add('flow');await wait(900)}
+    const m=$('mkm'+k);m.classList.add('act');await wait(700);m.classList.remove('act');m.classList.add('done');
+    log.insertAdjacentHTML('beforeend',`<div class="row"><span class="num" style="background:${MK_STEPS[k].col};color:#fff">${MK_STEPS[k].n}</span><div><b>${esc(MK_STEPS[k].app)} · ${esc(MK_STEPS[k].op)}</b><div class="note">${esc(MK_STEPS[k].out(i))}</div></div><small>${new Date().toLocaleTimeString('en-GB')}</small></div>`);
+  }
+  if($('mklog'))log.insertAdjacentHTML('beforeend','<p class="note" style="margin-top:8px">Demo complete. In the live scenario these four steps run automatically after every Survey123 submission.</p>');
+  MKRUN=false;
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-mk]'))mkRun()});
