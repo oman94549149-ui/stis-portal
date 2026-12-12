@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STIS Unified Operations Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" href="assets/img/stis-logo.webp">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="brand"><img src="assets/img/stis-logo.webp" alt="STIS – Smart Transformer Inspection System" style="width:100%;background:#fff;border-radius:10px;padding:8px 10px"></div>
+    <nav id="nav"></nav>
+    <div class="foot" id="foot">Registry v1 · local configuration</div>
+  </aside>
+  <div>
+    <header>
+      <button class="ibtn menu" id="menuBtn" aria-label="Open navigation"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="crumb" id="crumb">Portal / <b>Overview</b></div>
+      <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search applications, workspaces…" autocomplete="off" aria-label="Global search"><div class="results" id="res"></div></div>
+      <button class="ibtn" id="themeBtn" aria-label="Switch light or dark mode"><svg class="i" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
+    </header>
+    <main id="view"></main>
+  </div>
+</div>
+
+<dialog id="dlg"><form id="appForm" class="f" method="dialog"></form></dialog>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/snapshot.js"></script>
+<script src="assets/js/live-data.js"></script>
+<script src="assets/js/map.js"></script>
+<script src="assets/js/overview.js"></script>
+<script src="assets/js/assistant.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

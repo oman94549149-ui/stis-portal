@@ -1,0 +1,78 @@
+// STIS Unified Operations Portal · Registry editor, router, events, global search and start-up.
+function registry(){
+  return `<h1>Application registry</h1><p class="lead">Every platform the portal knows about. Add future applications here without changing the code.</p>
+  <div class="wshead"><span class="note">${apps.length} applications</span><div class="sp"><button class="btn" id="resetApps">Restore defaults</button><button class="btn pri" data-edit="">Add application</button></div></div>
+  <div class="card scroll" style="padding:0"><table class="stack"><thead><tr><th>Application</th><th>Workspace</th><th>Integration</th><th>Sign-in</th><th>Status</th><th></th></tr></thead><tbody>
+  ${apps.map(a=>`<tr><td><b>${esc(a.name)}</b><div class="note" style="word-break:break-all">${esc(a.url)||'No URL yet'}</div></td><td>${esc(VIEWS.find(v=>v.cat===a.cat)?.name||a.cat)}</td><td>${a.type==='external'?'Launch in new tab':'Embedded frame'}</td><td>${esc(a.auth)}</td><td>${pill(a.status)}</td><td><button class="btn" data-edit="${a.id}">Edit</button></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+function editApp(id){
+  const a=apps.find(x=>x.id===id)||{id:'',name:'',cat:'gis',icon:'grid',desc:'',url:'',type:'embed',auth:'',status:'none'};
+  $('appForm').innerHTML=`<h3 style="margin:0 0 6px">${id?'Edit application':'Add application'}</h3>
+  <label for="fn">Name</label><input id="fn" required value="${esc(a.name)}">
+  <label for="fd">Description</label><input id="fd" value="${esc(a.desc)}">
+  <label for="fu">URL</label><input id="fu" type="url" value="${esc(a.url)}" placeholder="https://">
+  <label for="fc">Workspace</label><select id="fc">${VIEWS.filter(v=>v.cat).map(v=>`<option value="${v.cat}" ${v.cat===a.cat?'selected':''}>${v.name}</option>`).join('')}</select>
+  <label for="ft">Integration</label><select id="ft"><option value="embed" ${a.type==='embed'?'selected':''}>Embedded frame (platform allows embedding)</option><option value="external" ${a.type==='external'?'selected':''}>Launch in new tab</option></select>
+  <label for="fa">Sign-in required</label><input id="fa" value="${esc(a.auth)}" placeholder="e.g. ArcGIS, Microsoft account, none">
+  <label for="fs">Status</label><select id="fs">${Object.entries(STATUS).map(([k,[t]])=>`<option value="${k}" ${k===a.status?'selected':''}>${t}</option>`).join('')}</select>
+  <div style="display:flex;gap:8px;margin-top:18px;justify-content:flex-end">${id?`<button type="button" class="btn" id="delApp" style="margin-right:auto">Delete</button>`:''}<button type="button" class="btn" id="cancel">Cancel</button><button class="btn pri" value="ok">Save</button></div>`;
+  $('dlg').showModal();
+  $('cancel').onclick=()=>$('dlg').close();
+  if($('delApp'))$('delApp').onclick=()=>{apps=apps.filter(x=>x.id!==id);saveApps();log('Removed '+a.name);$('dlg').close();route()};
+  $('appForm').onsubmit=e=>{e.preventDefault();
+    const n={...a,name:$('fn').value.trim(),desc:$('fd').value.trim(),url:$('fu').value.trim(),cat:$('fc').value,type:$('ft').value,auth:$('fa').value.trim(),status:$('fu').value.trim()?$('fs').value:'none'};
+    if(!n.id){n.id='app'+Date.now();n.icon={gis:'map',bi:'chart',api:'api',ai:'bot',microdot:'chip',builder:'build'}[n.cat];apps.push(n)}else apps=apps.map(x=>x.id===id?n:x);
+    saveApps();log((id?'Updated ':'Added ')+n.name);$('dlg').close();route()};
+}
+
+function route(){
+  const id=(location.hash.slice(1)||'overview');const v=VIEWS.find(x=>x.id===id)||VIEWS[0];
+  renderNav(v.id);
+  $('crumb').innerHTML=`Portal / <b>${v.name}</b>`;
+  $('view').innerHTML=v.id==='overview'?overview():v.id==='registry'?registry():v.id==='api'?apiView():v.id==='ai'?aiView():workspace(v);
+  $('side').classList.remove('open');
+  if(v.id==='ai'){const m=$('msgs');if(m)m.scrollTop=m.scrollHeight}
+  AV=null;if(v.id==='overview'&&$('amap'))initMap();
+  if(v.id==='overview'&&PENDZ&&!$('amap')){PENDZ=null;setTimeout(()=>$('detail')?.scrollIntoView({behavior:'smooth',block:'center'}),50)}
+  if(v.id==='ai'&&!DATA)loadData().then(()=>{if((location.hash.slice(1))==='ai')route()});
+}
+
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-g]');if(g){selectTX(g.dataset.g,true);return}
+  if(e.target.closest('#refresh')){DATA=null;loadData(true);route();return}
+  const j=e.target.closest('[data-jump]');if(j){e.preventDefault();document.getElementById(j.dataset.jump)?.scrollIntoView({behavior:'smooth'});return}
+  const t=e.target.closest('[data-sel],[data-edit],[data-full],[data-delapi],[data-open],#resetApps,[data-aitab],[data-chip],#chatClear,[data-goto]');if(!t)return;
+  if(t.dataset.sel){store.set('portal.sel2.'+t.dataset.view,t.dataset.sel);log('Opened '+apps.find(a=>a.id===t.dataset.sel).name);route()}
+  else if(t.dataset.edit!==undefined){editApp(t.dataset.edit)}
+  else if(t.dataset.full){const el=$(t.dataset.full);el.requestFullscreen?.().catch(()=>{})}
+  else if(t.dataset.delapi!==undefined){apis.splice(+t.dataset.delapi,1);store.set('portal.apis',apis);route()}
+  else if(t.dataset.open){const a=apps.find(x=>x.id===t.dataset.open);const v=VIEWS.find(x=>x.cat===a.cat);if(v)store.set('portal.sel2.'+v.id,a.id);log('Opened '+a.name)}
+  else if(t.id==='resetApps'){apps=JSON.parse(JSON.stringify(DEFAULT_APPS));saveApps();route()}
+  else if(t.dataset.aitab){AITAB=t.dataset.aitab;store.set('portal.aitab2',AITAB);route()}
+  else if(t.dataset.chip){askAI(t.dataset.chip)}
+  else if(t.id==='chatClear'){chats=[];store.set('portal.chat2',chats);route()}
+  else if(t.dataset.goto){SELG=t.dataset.goto;PENDZ=SELG;location.hash='overview'}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id==='apiForm'){e.preventDefault();apis.push({name:$('an').value.trim(),url:$('au').value.trim(),method:$('am').value});store.set('portal.apis',apis);log('Added API '+$('an').value.trim());route()}
+  if(e.target.id==='chatForm'){e.preventDefault();const v=$('chatIn').value.trim();if(v)askAI(v)}
+});
+// search
+const q=$('q'),res=$('res');let hits=[],hi=0;
+function search(){const s=q.value.trim().toLowerCase();if(!s){res.style.display='none';return}
+  hits=[...VIEWS.map(v=>({n:v.name,k:'Workspace',h:'#'+v.id,i:v.icon})),...apps.map(a=>({n:a.name,k:STATUS[a.status][0],h:'#'+(VIEWS.find(v=>v.cat===a.cat)?.id||'registry'),i:a.icon,app:a}))].filter(x=>(x.n+' '+(x.app?.desc||'')).toLowerCase().includes(s)).slice(0,8);hi=0;
+  res.innerHTML=hits.map((x,i)=>`<a href="${x.h}" class="${i===hi?'sel':''}" data-i="${i}">${ic(x.i)}<span>${esc(x.n)}</span><small class="note" style="margin-left:auto">${esc(x.k)}</small></a>`).join('')||'<div style="padding:12px" class="note">No matches</div>';res.style.display='block'}
+const pick=x=>{if(!x)return;if(x.app){const v=VIEWS.find(v=>v.cat===x.app.cat);if(v)store.set('portal.sel2.'+v.id,x.app.id)}location.hash=x.h;q.value='';res.style.display='none';route()};
+q.addEventListener('input',search);
+q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==="ArrowDown"?1:-1)+hits.length)%hits.length;[...res.children].forEach((c,i)=>c.classList.toggle('sel',i===hi))}if(e.key==='Enter'){e.preventDefault();pick(hits[hi])}if(e.key==='Escape'){res.style.display='none'}});
+res.addEventListener('click',e=>{const a=e.target.closest('[data-i]');if(a){e.preventDefault();pick(hits[+a.dataset.i])}});
+document.addEventListener('keydown',e=>{const g=e.target.closest?.('[data-g]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectTX(g.dataset.g,true)}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();q.focus()}});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.style.display='none'});
+$('menuBtn').onclick=()=>$('side').classList.toggle('open');
+$('themeBtn').onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark';store.set('portal.theme',r.dataset.theme)};
+document.documentElement.dataset.theme=store.get("portal.theme","dark");
+window.addEventListener('hashchange',route);
+route();

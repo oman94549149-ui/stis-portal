@@ -1,0 +1,107 @@
+<p align="center"><img src="assets/img/stis-logo.webp" alt="STIS – Smart Transformer Inspection System" width="320"></p>
+
+# STIS Unified Operations Portal
+
+One web portal for the **NEDC Smart Transformer Inspection System (STIS)**. It brings the project's ArcGIS Online maps and apps, dashboards, Power BI report, automation and AI assistant together behind one sidebar. It also reads the live transformer and inspection data straight from ArcGIS Online.
+
+Developed as part of the GIS Web course, Department of Geography, Sultan Qaboos University. Supervised by Dr. Ayman Al-Bimani. Prepared by Almoatasem Saif Aldafaie and Al-Moatez Abdullah Alazri.
+
+---
+
+## Features
+
+| Area | What it does |
+|---|---|
+| **Overview** | Live figures from ArcGIS Online: transformers, inspections, average Health Index and Risk Score, critical and immediate-shutdown counts. An interactive ArcGIS risk map, a detail card for the latest inspection of the selected transformer, risk bands, overall condition, average risk by manufacturer, the highest-risk table, transformers by district and the latest inspections. Refreshes every 5 minutes. |
+| **GIS & Web Mapping** | Shows the web map, the Experience Builder app, the ArcGIS dashboard, the Survey123 form and the StoryMap inside the portal. The web map opens first. |
+| **Power BI Center** | Opens the Power BI report in Power BI, with Microsoft sign-in. |
+| **API Center** | Lists REST endpoints and automation platforms, including the Make.com scenario. |
+| **AI Agent** | **STIS Assistant**: answers questions in English and Arabic from the live data. It covers the executive summary, highest-risk and critical transformers, oil leakage, manufacturers, data quality, districts, immediate shutdowns, a single transformer by NEDC ID, and a comparison of two transformers. Each answer links to the transformer on the map. The NEDC AI GIS Assistant is also shown in its own tab. |
+| **Application Registry** | Add, edit or remove applications without touching the code. |
+| **Everywhere** | Global search (Ctrl + K), dark and light modes, full-screen workspaces, phone layout. |
+
+## Data source
+
+The portal reads the public feature service directly. No key or sign-in is needed.
+
+```
+https://services9.arcgis.com/hS9AefXbjCCacn5Q/arcgis/rest/services/NEDC_Transformer_Inspection_System/FeatureServer
+  layer 1  TX           – transformers (points)
+  table 2  Inspections  – Survey123 inspections, related by GlobalID_1 = TX_GUID
+```
+
+Risk bands follow the project definition: **Risk Score = 100 − Health Index**. The bands are Low 0–25, Medium 26–50, High 51–75 and Critical 76–100.
+
+If ArcGIS Online cannot be reached, the portal falls back to the snapshot in `assets/js/snapshot.js` and says so at the top of the overview.
+
+## Project structure
+
+```
+stis-portal/
+├── index.html                 Page shell: sidebar, header, script order
+├── assets/
+│   ├── css/styles.css         All styles (dark and light themes)
+│   ├── img/stis-logo.webp     STIS logo
+│   └── js/
+│       ├── core.js            Icons, statuses, application registry, storage, navigation model
+│       ├── ui.js              Navigation and embedded workspaces
+│       ├── snapshot.js        Offline fallback data (12 Dec 2026)
+│       ├── live-data.js       Live queries to the ArcGIS feature service, charts and tables
+│       ├── map.js             Interactive map (ArcGIS Maps SDK for JavaScript 4.30)
+│       ├── overview.js        Overview and API Center views
+│       ├── assistant.js       STIS Assistant
+│       └── app.js             Registry editor, router, events, search, start-up
+├── server/                    Optional Node.js host with security headers and /api/health
+├── scripts/build-single-file.py   Builds dist/stis-portal.html (one file, opens with a double-click)
+└── .nojekyll                  Serves the files on GitHub Pages as they are
+```
+
+## Run it
+
+**Option 1: one file, no setup**
+```bash
+python scripts/build-single-file.py
+```
+Then double-click `dist/stis-portal.html` to open it in Chrome or Edge.
+
+**Option 2: any static server**
+```bash
+python -m http.server 8080
+# open http://localhost:8080
+```
+
+**Option 3: the Node.js server (adds security headers and a health check)**
+```bash
+cd server
+npm install
+npm start
+# open http://localhost:3000        health check: http://localhost:3000/api/health
+```
+
+## Publish on GitHub Pages
+
+1. In the repository, open **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to *Deploy from a branch*. Choose **main** and **/ (root)**, then **Save**.
+3. After about a minute the portal is live at `https://<user>.github.io/stis-portal/`.
+
+## Configuration
+
+- **Applications**: edit `DEFAULT_APPS` in `assets/js/core.js`, or use the Application Registry page. Changes made on that page are kept in the browser.
+- **Feature service**: change `FS` at the top of `assets/js/live-data.js`.
+- **Status labels** are honest by design. An application shows **Connected** only after it has been tested. *Not verified* means its link is registered but untested. *External launch* means the platform does not allow embedding.
+
+## Integration notes
+
+| Platform | How it is connected | Note |
+|---|---|---|
+| ArcGIS Online (web map, Experience Builder, dashboard, Survey123, StoryMap) | Shown inside the portal | Items are public |
+| Feature service | Queried live from the browser | Public. The service allows calls from any site (CORS `*`) |
+| Power BI | Opens in Power BI | Embedding needs a Power BI Pro licence or *Publish to web*, both off for this account |
+| Make.com | Opens in Make | Make does not allow its editor to be embedded |
+| NEDC AI GIS Assistant | Shown inside the portal | Its `/ask` API cannot be called from other sites until CORS is enabled on its server |
+
+## Security
+
+- No passwords, keys or tokens are stored anywhere in this repository.
+- Values read from services are escaped before display.
+- The Node server sends a Content-Security-Policy that lists only the hosts the portal uses. It also never serves the `server/` folder.
