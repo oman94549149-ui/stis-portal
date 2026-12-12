@@ -12,11 +12,14 @@ Developed as part of the GIS Web course, Department of Geography, Sultan Qaboos 
 
 | Area | What it does |
 |---|---|
-| **Overview** | Live figures from ArcGIS Online: transformers, inspections, average Health Index and Risk Score, critical and immediate-shutdown counts. An interactive ArcGIS risk map, a detail card for the latest inspection of the selected transformer, risk bands, overall condition, average risk by manufacturer, the highest-risk table, transformers by district and the latest inspections. Refreshes every 5 minutes. |
+| **Overview** | An alert bar for transformers that need an immediate shutdown. Live figures from ArcGIS Online: transformers, inspections, average Health Index and Risk Score, critical and immediate-shutdown counts. An interactive ArcGIS risk map, a detail card for the latest inspection of the selected transformer, risk bands, overall condition, average risk by manufacturer, the highest-risk table, transformers by district and the latest inspections. Refreshes every 5 minutes. |
 | **GIS & Web Mapping** | Shows the web map, the Experience Builder app, the ArcGIS dashboard, the Survey123 form and the StoryMap inside the portal. The web map opens first. |
 | **Power BI Center** | Opens the Power BI report in Power BI, with Microsoft sign-in. |
 | **API Center** | Lists REST endpoints and automation platforms, including the Make.com scenario. |
 | **AI Agent** | **STIS Assistant**: answers questions in English and Arabic from the live data. It covers the executive summary, highest-risk and critical transformers, oil leakage, manufacturers, data quality, districts, immediate shutdowns, a single transformer by NEDC ID, and a comparison of two transformers. Each answer links to the transformer on the map. The NEDC AI GIS Assistant is also shown in its own tab. |
+| **Transformer Explorer** | Every transformer with its latest inspection. Search by NEDC ID, filter by district, manufacturer or status (inspected, not inspected, risk above 50, critical, immediate shutdown), sort, page through, and export to CSV for Excel. Select a row to show the transformer on the map. |
+| **Inspection Planner** | Chooses the transformers above a minimum Risk Score and puts them in the shortest visiting order from a starting district (nearest neighbour plus 2-opt). Shows the route on an ArcGIS map with the distance of each leg. Opens the route in Google Maps and can copy the visit list. |
+| **Executive Report** | A print-ready report (Print → Save as PDF) with key figures, recommendations generated from the data, transformers requiring action, inspection coverage by district, risk bands and average risk by manufacturer. |
 | **Application Registry** | Add, edit or remove applications without touching the code. |
 | **Everywhere** | Global search (Ctrl + K), dark and light modes, full-screen workspaces, phone layout. |
 
@@ -50,6 +53,9 @@ stis-portal/
 │       ├── map.js             Interactive map (ArcGIS Maps SDK for JavaScript 4.30)
 │       ├── overview.js        Overview and API Center views
 │       ├── assistant.js       STIS Assistant
+│       ├── explorer.js        Transformer Explorer and CSV export
+│       ├── planner.js         Inspection Planner (route ordering, Google Maps link)
+│       ├── report.js          Executive Report (printable)
 │       └── app.js             Registry editor, router, events, search, start-up
 ├── server/                    Optional Node.js host with security headers and /api/health
 ├── scripts/build-single-file.py   Builds dist/stis-portal.html (one file, opens with a double-click)

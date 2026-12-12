@@ -1,0 +1,33 @@
+// STIS Unified Operations Portal · Executive Report: a printable summary with recommendations drawn from the data.
+function reportView(){
+  if(!DATA){loadData().then(()=>{if(location.hash.slice(1)==='report')route()});return `<h1>Executive Report</h1><div class="card note">Loading transformer data…</div>`}
+  const D=DATA,Ls=Object.values(D.latest),total=D.total||D.tx.length,avg=k=>{const v=D.ins.map(i=>i[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const sorted=[...Ls].sort((a,b)=>(b.RISK_SCORE||0)-(a.RISK_SCORE||0));
+  const crit=sorted.filter(i=>(i.RISK_SCORE??0)>75),shut=sorted.filter(i=>i.SHUTDOWN_==='Immediate'),severeOil=Ls.filter(i=>i.OIL_LEAK==='Severe');
+  const mismatch=Ls.filter(i=>{const b=band(i.RISK_SCORE);return b&&i.PRIORITY&&b[0]!==i.PRIORITY});
+  const cov=Object.entries(D.dc).map(([d,n])=>[d,n,Ls.filter(i=>i.tx.dist===d).length]).sort((a,b)=>a[2]/a[1]-b[2]/b[1]);
+  const man={};Ls.forEach(i=>{const k=i.tx.manu||'Unknown';(man[k]=man[k]||[]).push(i.RISK_SCORE||0)});
+  const manR=Object.entries(man).map(([k,v])=>[k,v.length,v.reduce((a,b)=>a+b,0)/v.length]).sort((a,b)=>b[2]-a[2]);
+  const recs=[];
+  if(shut.length)recs.push(`<b>Isolate ${shut.length} transformer${shut.length>1?'s':''} now.</b> Their latest inspection calls for an immediate shutdown: ${shut.map(i=>esc(txLabel(i))).join(', ')}.`);
+  if(crit.length)recs.push(`<b>Schedule work on ${crit.length} transformer${crit.length>1?'s':''} in the Critical band (Risk Score 76–100).</b> The Inspection Planner orders them into one route.`);
+  if(severeOil.length)recs.push(`<b>Treat ${severeOil.length} severe oil leak${severeOil.length>1?'s':''} as a priority:</b> all of them also show a very low oil level.`.replace(' all of them also show a very low oil level',severeOil.every(i=>i.OIL_LEVEL==='Very Low')?' all of them also show a very low oil level':''));
+  if(mismatch.length)recs.push(`<b>Review ${mismatch.length} inspection${mismatch.length>1?'s':''} where the inspector's priority differs from the calculated risk band,</b> for example ${esc(txLabel(mismatch[0]))}: Risk Score ${mismatch[0].RISK_SCORE} (${band(mismatch[0].RISK_SCORE)[0]}) recorded as ${esc(mismatch[0].PRIORITY)} priority.`);
+  if(cov.length)recs.push(`<b>Extend inspection coverage.</b> ${Ls.length} of ${total} transformers (${(Ls.length/total*100).toFixed(1)}%) have been inspected. The lowest coverage is in ${cov.slice(0,2).map(([d,n,k])=>`${esc(d)} (${k} of ${n})`).join(' and ')}.`);
+  if(manR.length&&manR[0][1]<5)recs.push(`<b>Treat manufacturer comparisons with care.</b> ${esc(manR[0][0])} has the highest average risk (${manR[0][2].toFixed(1)}) but only ${manR[0][1]} inspected unit${manR[0][1]>1?'s':''}.`);
+  return `<div class="noprint wshead"><div class="sp" style="margin-left:0"><button class="btn pri" data-rp="print">Print or save as PDF</button></div></div>
+  <article class="report card">
+   <div class="rhead"><img src="assets/img/stis-logo.webp" alt="STIS" class="rlogo"><div><h1 style="margin:0">Transformer Inspection · Executive Report</h1><p class="note" style="margin:4px 0 0">NEDC · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})} · ${D.live?'Live data from ArcGIS Online, '+fmtT(D.at):'Data snapshot of '+fmtT(D.at)}</p></div></div>
+   <h2>Key figures</h2>
+   <div class="grid k6 rk">${[[total,'Transformers'],[Ls.length,'Inspected'],[avg('HEALTH_IDX')?.toFixed(1)??'—','Average Health Index'],[avg('RISK_SCORE')?.toFixed(1)??'—','Average Risk Score'],[crit.length,'Critical risk'],[shut.length,'Immediate shutdown']].map(([v,l])=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>
+   <h2>Recommendations</h2><ol class="recs">${recs.map(r=>`<li>${r}</li>`).join('')}</ol>
+   <h2>Transformers requiring action</h2>
+   <table><thead><tr><th>Transformer</th><th>District</th><th>Health</th><th>Risk</th><th>Priority</th><th>Action required</th><th>Shutdown</th><th>Inspected</th></tr></thead><tbody>
+   ${sorted.filter(i=>(i.RISK_SCORE??0)>50||i.SHUTDOWN_==='Immediate').map(i=>`<tr><td><b>${esc(txLabel(i))}</b></td><td>${esc(i.tx.dist)}</td><td>${i.HEALTH_IDX??'—'}</td><td>${tag(i.RISK_SCORE,(band(i.RISK_SCORE)||BANDS[0])[3])}</td><td>${esc(i.PRIORITY||'—')}</td><td>${esc(i.ACTION_REQ||'—')}</td><td>${esc(i.SHUTDOWN_||'—')}</td><td>${fmtD(i.INSP_DATE)}</td></tr>`).join('')}</tbody></table>
+   <div class="grid two" style="margin-top:20px"><div><h2>Inspection coverage by district</h2>${bars(cov.map(([d,n,k])=>[`${d} · ${k}/${n}`,+(k/n*100).toFixed(1),'var(--acc)']),100).replace(/<b>([\d.]+)<\/b>/g,'<b>$1%</b>')}</div>
+   <div><h2>Risk Score bands</h2>${bars(BANDS.map(b=>[b[0],Ls.filter(i=>band(i.RISK_SCORE)===b).length,b[3]]),Ls.length)}<p class="note">Risk Score = 100 − Health Index</p></div></div>
+   <h2>Average risk by manufacturer</h2><table><thead><tr><th>Manufacturer</th><th>Inspected units</th><th>Average Risk Score</th></tr></thead><tbody>${manR.map(([m,n,v])=>`<tr><td>${esc(m)}</td><td>${n}</td><td>${v.toFixed(1)}</td></tr>`).join('')}</tbody></table>
+   <p class="note" style="margin-top:24px">Source: NEDC_Transformer_Inspection_System feature service (ArcGIS Online), layers TX and Inspections. Priority and action fields reflect the inspector's judgement; Risk bands follow Risk Score = 100 − Health Index.</p>
+  </article>`;
+}
+function rpPrint(btn){try{window.print()}catch(e){btn.textContent='Printing is not available in this preview'}}

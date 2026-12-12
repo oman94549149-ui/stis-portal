@@ -16,12 +16,14 @@ async function loadData(force){
   if(LOADING)return;LOADING=true;
   try{
     if(PREVIEW&&!force)throw new Error('preview');
-    const [t,i]=await Promise.all([fsq(1,'FACILITYID,NEDC_ID,MANUFACTUR,DISTRICT,GlobalID_1',true),fsq(2,'TX_GUID,INSP_DATE,INSPECTOR,INSP_TYPE,OVERALL,OIL_LEAK,OIL_LEVEL,CORROSION,BUSHING,CABLE_COND,HEAT_SIGN,ACTION_REQ,PRIORITY,HEALTH_IDX,RISK_SCORE,SHUTDOWN_',false)]);
-    const tx=t.filter(f=>f.geometry).map(f=>({x:f.geometry.x,y:f.geometry.y,fac:(f.attributes.FACILITYID||'').trim(),nedc:(f.attributes.NEDC_ID||'').trim(),manu:f.attributes.MANUFACTUR||'',dist:f.attributes.DISTRICT||'',gid:f.attributes.GlobalID_1}));
+    const [t,i]=await Promise.all([fsq(1,'FACILITYID,NEDC_ID,MANUFACTUR,DISTRICT,RATEDKVA,ASSET_AGE,GlobalID_1',true),fsq(2,'TX_GUID,INSP_DATE,INSPECTOR,INSP_TYPE,OVERALL,OIL_LEAK,OIL_LEVEL,CORROSION,BUSHING,CABLE_COND,HEAT_SIGN,ACTION_REQ,PRIORITY,HEALTH_IDX,RISK_SCORE,SHUTDOWN_',false)]);
+    const tx=t.filter(f=>f.geometry).map(f=>({x:f.geometry.x,y:f.geometry.y,fac:(f.attributes.FACILITYID||'').trim(),nedc:(f.attributes.NEDC_ID||'').trim(),manu:f.attributes.MANUFACTUR||'',dist:f.attributes.DISTRICT||'',kva:f.attributes.RATEDKVA,age:f.attributes.ASSET_AGE,gid:f.attributes.GlobalID_1}));
     DATA=shape(tx,i.map(f=>f.attributes),true,Date.now());
   }catch(e){
-    const tx=SNAP.pts.split(' ').map(p=>{const [a,b]=p.split(',');return {x:57.5+a/1000,y:23+b/1000}});
-    Object.entries(SNAP.tx).forEach(([g,v])=>tx.push({gid:g,fac:v[0],nedc:v[1],manu:v[2],dist:v[3],x:v[4],y:v[5]}));
+    const ins=Object.entries(SNAP.tx).map(([g,v])=>({gid:g,fac:v[0],nedc:v[1],manu:v[2],dist:v[3],x:v[4],y:v[5]}));
+    const used=new Set();
+    // the inspected transformers are also in pts: drop one matching point for each
+    const tx=SNAP.pts.split(' ').map(p=>{const [a,b]=p.split(',');return {x:57.5+a/1000,y:23+b/1000}}).filter(p=>{const k=ins.findIndex((t,j)=>!used.has(j)&&Math.abs(t.x-p.x)<0.0011&&Math.abs(t.y-p.y)<0.0011);if(k<0)return true;used.add(k);return false}).concat(ins);
     const d=shape(tx,SNAP.ins.map(r=>Object.fromEntries(SNAP.cols.map((c,k)=>[c,r[k]]))),false,Date.parse(SNAP.at));
     d.dc=SNAP.dc;d.total=399;d.err=e.message;DATA=d;
   }
@@ -69,6 +71,7 @@ function liveBlock(){
   const distRows=Object.entries(D.dc).sort((a,b)=>b[1]-a[1]).map(([d,c])=>[d,c,'var(--acc)']);
   const top=[...L].sort((a,b)=>(b.RISK_SCORE||0)-(a.RISK_SCORE||0)).slice(0,8);
   return `<div class="src">${D.live?`<span class="dot" style="background:var(--ok)"></span>Live · ArcGIS Online · refreshed ${fmtT(D.at)}`:`<span class="dot" style="background:var(--warn)"></span>Snapshot of ${fmtT(D.at)} · ${PREVIEW?'this preview cannot reach ArcGIS; the downloaded portal loads live data':'ArcGIS Online could not be reached, showing the last snapshot'}`}<button class="btn" id="refresh" style="height:34px;margin-left:auto">Refresh data</button></div>
+  ${shut?`<div class="alert"><b>${shut} transformer${shut>1?'s need':' needs'} an immediate shutdown</b><span>${L.filter(i=>i.SHUTDOWN_==='Immediate').map(i=>esc(i.tx.fac+(i.tx.nedc?' ZONE2_'+i.tx.nedc:''))).join(' · ')}</span><a class="btn" href="#planner">Plan visits</a><a class="btn" href="#report">Executive report</a></div>`:''}
   <div class="grid k6">
    <div class="card kpi"><div class="v">${n}</div><div class="l">Transformers</div></div>
    <div class="card kpi"><div class="v">${D.ins.length}</div><div class="l">Inspections · ${inspected} assets</div></div>

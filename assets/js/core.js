@@ -12,6 +12,9 @@ const ICONS={
  form:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
  story:'<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6"/>',
  ext:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v6H4V6h6"/>',
+ list:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+ route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/>',
+ doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
  full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'
 };
 const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24">${ICONS[n]||ICONS.grid}</svg>`;
@@ -54,6 +57,9 @@ const VIEWS=[
  {id:'bi',name:'Power BI Center',icon:'chart',grp:'Workspaces',cat:'bi'},
  {id:'api',name:'API Center',icon:'api',grp:'Workspaces',cat:'api'},
  {id:'ai',name:'AI Agent',icon:'bot',grp:'Workspaces',cat:'ai'},
+ {id:'assets',name:'Transformer Explorer',icon:'list',grp:'Operations'},
+ {id:'planner',name:'Inspection Planner',icon:'route',grp:'Operations'},
+ {id:'report',name:'Executive Report',icon:'doc',grp:'Operations'},
  {id:'registry',name:'Application Registry',icon:'grid',grp:'Administration'}
 ];
 const $=id=>document.getElementById(id);

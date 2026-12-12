@@ -31,7 +31,9 @@ function route(){
   const id=(location.hash.slice(1)||'overview');const v=VIEWS.find(x=>x.id===id)||VIEWS[0];
   renderNav(v.id);
   $('crumb').innerHTML=`Portal / <b>${v.name}</b>`;
-  $('view').innerHTML=v.id==='overview'?overview():v.id==='registry'?registry():v.id==='api'?apiView():v.id==='ai'?aiView():workspace(v);
+  const R={overview,registry,api:apiView,ai:aiView,assets:explorerView,planner:plannerView,report:reportView};
+  $('view').innerHTML=R[v.id]?R[v.id]():workspace(v);
+  PV=null;if(v.id==='planner')initPlanMap();
   $('side').classList.remove('open');
   if(v.id==='ai'){const m=$('msgs');if(m)m.scrollTop=m.scrollHeight}
   AV=null;if(v.id==='overview'&&$('amap'))initMap();
@@ -43,7 +45,7 @@ document.addEventListener('click',e=>{
   const g=e.target.closest('[data-g]');if(g){selectTX(g.dataset.g,true);return}
   if(e.target.closest('#refresh')){DATA=null;loadData(true);route();return}
   const j=e.target.closest('[data-jump]');if(j){e.preventDefault();document.getElementById(j.dataset.jump)?.scrollIntoView({behavior:'smooth'});return}
-  const t=e.target.closest('[data-sel],[data-edit],[data-full],[data-delapi],[data-open],#resetApps,[data-aitab],[data-chip],#chatClear,[data-goto]');if(!t)return;
+  const t=e.target.closest('[data-sel],[data-edit],[data-full],[data-delapi],[data-open],#resetApps,[data-aitab],[data-chip],#chatClear,[data-goto],[data-ex],[data-pl],[data-rp]');if(!t)return;
   if(t.dataset.sel){store.set('portal.sel2.'+t.dataset.view,t.dataset.sel);log('Opened '+apps.find(a=>a.id===t.dataset.sel).name);route()}
   else if(t.dataset.edit!==undefined){editApp(t.dataset.edit)}
   else if(t.dataset.full){const el=$(t.dataset.full);el.requestFullscreen?.().catch(()=>{})}
@@ -53,7 +55,10 @@ document.addEventListener('click',e=>{
   else if(t.dataset.aitab){AITAB=t.dataset.aitab;store.set('portal.aitab2',AITAB);route()}
   else if(t.dataset.chip){askAI(t.dataset.chip)}
   else if(t.id==='chatClear'){chats=[];store.set('portal.chat2',chats);route()}
-  else if(t.dataset.goto){SELG=t.dataset.goto;PENDZ=SELG;location.hash='overview'}
+  else if(t.dataset.goto!==undefined){if(!t.dataset.goto)return;SELG=t.dataset.goto;PENDZ=SELG;if(location.hash==='#overview')route();else location.hash='overview'}
+  else if(t.dataset.ex){exAction(t.dataset.ex,t)}
+  else if(t.dataset.pl){plCopy(t)}
+  else if(t.dataset.rp){rpPrint(t)}
 });
 document.addEventListener('submit',e=>{
   if(e.target.id==='apiForm'){e.preventDefault();apis.push({name:$('an').value.trim(),url:$('au').value.trim(),method:$('am').value});store.set('portal.apis',apis);log('Added API '+$('an').value.trim());route()}
