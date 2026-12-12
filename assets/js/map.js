@@ -37,3 +37,19 @@ function selectTX(g,zoom){
 }
 
 setInterval(()=>{if(DATA&&DATA.live&&!document.hidden)loadData()},5*60*1000);
+
+// Web map from ArcGIS Online, opened with the ArcGIS Maps SDK (keeps the map's own layers, symbols and pop-ups).
+function initWebMap(){
+  const el=$('wmap');if(!el)return;
+  loadSDK().then(()=>window.require(['esri/WebMap','esri/views/MapView','esri/widgets/Legend','esri/widgets/LayerList','esri/widgets/Expand','esri/widgets/Home','esri/widgets/BasemapGallery','esri/widgets/ScaleBar'],(WebMap,MapView,Legend,LayerList,Expand,Home,BasemapGallery,ScaleBar)=>{
+    if(!$('wmap'))return;
+    const map=new WebMap({portalItem:{id:el.dataset.webmap,portal:{url:el.dataset.portal}}});
+    const view=new MapView({container:'wmap',map,popup:{dockEnabled:true,dockOptions:{position:'top-right',breakpoint:false}}});
+    view.ui.add(new Home({view}),'top-left');
+    view.ui.add(new Expand({view,content:new LayerList({view}),expandTooltip:'Layers',group:'tr'}),'top-right');
+    view.ui.add(new Expand({view,content:new Legend({view}),expandTooltip:'Legend',expanded:true,group:'tr'}),'top-right');
+    view.ui.add(new Expand({view,content:new BasemapGallery({view}),expandTooltip:'Basemaps',group:'tr'}),'top-right');
+    view.ui.add(new ScaleBar({view,unit:'metric'}),'bottom-left');
+    map.load().catch(e=>{el.innerHTML=`<div class="empty"><div><h4>The web map could not load</h4><p>${esc(e.message||'')}</p></div></div>`});
+  })).catch(()=>{el.innerHTML='<div class="empty"><div><h4>The ArcGIS map library could not load</h4><p>Check the internet connection and reload.</p></div></div>'});
+}

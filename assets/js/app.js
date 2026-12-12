@@ -34,6 +34,7 @@ function route(){
   const R={overview,registry,api:apiView,ai:aiView,assets:explorerView,planner:plannerView,report:reportView};
   $('view').innerHTML=R[v.id]?R[v.id]():workspace(v);
   PV=null;if(v.id==='planner')initPlanMap();
+  if($('wmap'))initWebMap();
   $('side').classList.remove('open');
   if(v.id==='ai'){const m=$('msgs');if(m)m.scrollTop=m.scrollHeight}
   AV=null;if(v.id==='overview'&&$('amap'))initMap();
