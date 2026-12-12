@@ -17,7 +17,7 @@ async function loadData(force){
   try{
     if(PREVIEW&&!force)throw new Error('preview');
     const [t,i]=await Promise.all([fsq(1,'FACILITYID,NEDC_ID,MANUFACTUR,DISTRICT,RATEDKVA,ASSET_AGE,GlobalID_1',true),fsq(2,'TX_GUID,INSP_DATE,INSPECTOR,INSP_TYPE,OVERALL,OIL_LEAK,OIL_LEVEL,CORROSION,BUSHING,CABLE_COND,HEAT_SIGN,ACTION_REQ,PRIORITY,HEALTH_IDX,RISK_SCORE,SHUTDOWN_',false)]);
-    const tx=t.filter(f=>f.geometry).map(f=>({x:f.geometry.x,y:f.geometry.y,fac:(f.attributes.FACILITYID||'').trim(),nedc:(f.attributes.NEDC_ID||'').trim(),manu:f.attributes.MANUFACTUR||'',dist:f.attributes.DISTRICT||'',kva:f.attributes.RATEDKVA,age:f.attributes.ASSET_AGE,gid:f.attributes.GlobalID_1}));
+    const tx=t.filter(f=>f.geometry).map(f=>({x:f.geometry.x,y:f.geometry.y,fac:(f.attributes.FACILITYID||'').trim(),nedc:(f.attributes.NEDC_ID||'').trim().replace(/^ZONE2_/i,''),manu:f.attributes.MANUFACTUR||'',dist:f.attributes.DISTRICT||'',kva:f.attributes.RATEDKVA,age:f.attributes.ASSET_AGE,gid:f.attributes.GlobalID_1}));
     DATA=shape(tx,i.map(f=>f.attributes),true,Date.now());
   }catch(e){
     const ins=Object.entries(SNAP.tx).map(([g,v])=>({gid:g,fac:v[0],nedc:v[1],manu:v[2],dist:v[3],x:v[4],y:v[5]}));
