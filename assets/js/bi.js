@@ -1,7 +1,8 @@
 // STIS Unified Operations Portal · Power BI Center: the "Transformer Inspection — Executive Overview" report, rebuilt on the live ArcGIS data.
 // Measures follow the original Power BI report: Total Inspections = inspection records; Average Risk Score = mean RISK_SCORE;
 // At Risk = share of inspections with OVERALL Poor or Critical; Critical Inspections = OVERALL Critical.
-let BI={dist:'',manu:'',cond:'',type:''};
+let BI={dist:'',manu:'',cond:'',type:''},BITAB=store.get('portal.bitab','pbi');
+const PBI_EMBED='https://app.powerbi.com/reportEmbed?reportId=d8cc7579-8431-4f28-a870-4fe7b6bf2f0f&pageName=beb721a8c7ed2b331147&autoAuth=true';
 function biRows(D){return D.ins.filter(i=>(!BI.dist||i.tx.dist===BI.dist)&&(!BI.manu||(i.tx.manu||'UNKNOWN')===BI.manu)&&(!BI.cond||(i.OVERALL||'(Blank)')===BI.cond)&&(!BI.type||i.INSP_TYPE===BI.type))}
 function hbars(rows,max,attr,sel){return rows.map(([l,v,c])=>`<button class="hb${sel===l?' on':''}${sel&&sel!==l?' dim':''}" data-bi="${attr}" data-v="${esc(l)}"><span>${esc(l)}</span><i><b style="width:${max?Math.max(v?2:0,v/max*100):0}%;background:${c}"></b></i><em>${v}</em></button>`).join('')}
 function trendSVG(rows){
@@ -13,8 +14,17 @@ function trendSVG(rows){
   const fd=t=>new Date(t).toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
   return `<svg viewBox="0 0 ${W} ${H}" class="trend" role="img" aria-label="Risk Score of each inspection over time">${grid}<path d="${path}" fill="none" stroke="var(--acc)" stroke-width="2.2"/>${dots}<text x="${L}" y="${H-8}" class="ax">${fd(x0)}</text><text x="${W-R}" y="${H-8}" class="ax" text-anchor="end">${fd(x1)}</text></svg>`;
 }
+function biTabs(){return `<div class="tabs"><button data-bitab="pbi" class="${BITAB==='pbi'?'on':''}">Power BI report</button><button data-bitab="live" class="${BITAB==='live'?'on':''}">Live overview (no sign-in)</button></div>`}
 function biView(){
-  if(!DATA){loadData().then(()=>{if(location.hash.slice(1)==='bi')route()});return `<h1>Power BI Center</h1><div class="card note">Loading inspection data…</div>`}
+  const pbi=apps.find(a=>a.id==='pbi');
+  if(BITAB==='pbi')return `<h1>Power BI Center</h1><p class="lead">The original Power BI report, shown inside the portal. Sign in with the Microsoft account that has access to the report.</p>${biTabs()}
+   <div class="wshead"><div class="ico">${ic('chart')}</div><div><b>NEDC Transformer Inspection – Power BI</b><div class="note">Transformer_Analysis · Executive Overview</div></div><div class="sp"><a class="btn" href="${esc(pbi?.url||PBI_EMBED)}" target="_blank" rel="noopener">${ic('ext')}Open in Power BI</a><button class="btn" data-full="fr">${ic('full')}Full screen</button></div></div>
+   <div class="frame pbif" id="fr">${PREVIEW?`<div class="empty"><div>${ic('chart','i')}<h4>Power BI report</h4><p>This preview cannot show other websites. Open the portal link to see the report here.</p></div></div>`:`<iframe src="${PBI_EMBED}" title="Power BI report" allowfullscreen></iframe>`}</div>
+   <p class="note" style="margin-top:10px">Power BI asks viewers to sign in. Viewing a report embedded this way needs a Power BI Pro (or trial) licence, unless the workspace is on Premium or Fabric capacity. If Power BI asks for a licence, use the Live overview tab, which needs none.</p>`;
+  return biLive();
+}
+function biLive(){
+  if(!DATA){loadData().then(()=>{if(location.hash.slice(1)==='bi')route()});return biTabs()+`<div class="card note">Loading inspection data…</div>`}
   const D=DATA,rows=biRows(D),n=rows.length,pbi=apps.find(a=>a.id==='pbi');
   const avgR=n?(rows.reduce((s,i)=>s+(i.RISK_SCORE||0),0)/n):0,atRisk=rows.filter(i=>['Poor','Critical'].includes(i.OVERALL)).length,critN=rows.filter(i=>i.OVERALL==='Critical').length;
   const COND=['Critical','Excellent','Good','Poor','(Blank)'],cc={...CC,'(Blank)':'var(--off)'};
@@ -24,7 +34,7 @@ function biView(){
   const top=[...rows].sort((a,b)=>(b.RISK_SCORE||0)-(a.RISK_SCORE||0));
   const all=D.ins,opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
   const fil=Object.entries(BI).filter(([k,v])=>v);
-  return `<div class="wshead"><div><h1 style="margin:0">Transformer Inspection — Executive Overview</h1><p class="lead" style="margin:4px 0 0">Asset condition, risk exposure and inspection intelligence · ${D.live?'live from ArcGIS Online, '+fmtT(D.at):'data snapshot of '+fmtT(D.at)}</p></div>
+  return biTabs()+`<div class="wshead"><div><h1 style="margin:0">Transformer Inspection — Executive Overview</h1><p class="lead" style="margin:4px 0 0">Asset condition, risk exposure and inspection intelligence · ${D.live?'live from ArcGIS Online, '+fmtT(D.at):'data snapshot of '+fmtT(D.at)}</p></div>
    <div class="sp">${pbi?`<a class="btn" href="${esc(pbi.url)}" target="_blank" rel="noopener">${ic('ext')}Open the original in Power BI</a>`:''}</div></div>
   <div class="card f exf bif"><div><label for="biD">District</label><select id="biD" data-bis="dist"><option value="">All</option>${opt([...new Set(all.map(i=>i.tx.dist).filter(Boolean))].sort(),BI.dist)}</select></div>
    <div><label for="biM">Manufacturer</label><select id="biM" data-bis="manu"><option value="">All</option>${opt([...new Set(all.map(i=>i.tx.manu||'UNKNOWN'))].sort(),BI.manu)}</select></div>
@@ -49,7 +59,8 @@ function biView(){
   </div>
   <p class="note" style="margin-top:12px">Same measures as the Power BI report: Total Inspections counts inspection records; At Risk is the share with Overall condition Poor or Critical; Critical Inspections have Overall condition Critical.</p>`;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-bi]');if(!b)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-bitab]');if(t){BITAB=t.dataset.bitab;store.set('portal.bitab',BITAB);route();return}
+  const b=e.target.closest('[data-bi]');if(!b)return;
   if(b.dataset.bi==='reset')BI={dist:'',manu:'',cond:'',type:''};
   else BI[b.dataset.bi]=BI[b.dataset.bi]===b.dataset.v?'':b.dataset.v;
   route()});

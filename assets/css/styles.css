@@ -117,3 +117,5 @@ details.card summary{list-style:none}details.card summary::-webkit-details-marke
 .hb i{height:14px;border-radius:3px;background:light-dark(#e8edf4,#1a2539);display:block}.hb i b{display:block;height:100%;border-radius:3px}.hb em{font-style:normal;font-weight:600;text-align:right}
 .bik .kpi{border-left:4px solid var(--k)}.bif{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .trend{width:100%;height:auto}.trend .gl{stroke:var(--line)}.trend .ax{font:12px Inter;fill:var(--mute)}
+
+.pbif{height:calc(100vh - 290px);min-height:520px;background:#fff}
