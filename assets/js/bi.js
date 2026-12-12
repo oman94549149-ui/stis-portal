@@ -34,13 +34,15 @@ function biLive(){
   const top=[...rows].sort((a,b)=>(b.RISK_SCORE||0)-(a.RISK_SCORE||0));
   const all=D.ins,opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
   const fil=Object.entries(BI).filter(([k,v])=>v);
+  const noIns=BI.dist&&!all.some(i=>i.tx.dist===BI.dist);
   return biTabs()+`<div class="wshead"><div><h1 style="margin:0">Transformer Inspection — Executive Overview</h1><p class="lead" style="margin:4px 0 0">Asset condition, risk exposure and inspection intelligence · ${D.live?'live from ArcGIS Online, '+fmtT(D.at):'data snapshot of '+fmtT(D.at)}</p></div>
    <div class="sp">${pbi?`<a class="btn" href="${esc(pbi.url)}" target="_blank" rel="noopener">${ic('ext')}Open the original in Power BI</a>`:''}</div></div>
-  <div class="card f exf bif"><div><label for="biD">District</label><select id="biD" data-bis="dist"><option value="">All</option>${opt([...new Set(all.map(i=>i.tx.dist).filter(Boolean))].sort(),BI.dist)}</select></div>
+  <div class="card f exf bif"><div><label for="biD">District</label><select id="biD" data-bis="dist"><option value="">All districts</option>${Object.keys(D.dc).sort().map(d=>{const k=all.filter(i=>i.tx.dist===d).length;return `<option value="${esc(d)}" ${d===BI.dist?'selected':''}>${esc(d)} (${k} inspection${k===1?'':'s'})</option>`}).join('')}</select></div>
    <div><label for="biM">Manufacturer</label><select id="biM" data-bis="manu"><option value="">All</option>${opt([...new Set(all.map(i=>i.tx.manu||'UNKNOWN'))].sort(),BI.manu)}</select></div>
    <div><label for="biC">Condition</label><select id="biC" data-bis="cond"><option value="">All</option>${opt(COND,BI.cond)}</select></div>
    <div><label for="biT">Inspection type</label><select id="biT" data-bis="type"><option value="">All</option>${opt([...new Set(all.map(i=>i.INSP_TYPE).filter(Boolean))].sort(),BI.type)}</select></div>
    <div style="align-self:end">${fil.length?`<button class="btn" data-bi="reset">Clear filters (${fil.length})</button>`:'<span class="note">Click any bar to filter</span>'}</div></div>
+  ${noIns?`<div class="alert" style="margin-top:16px;border-color:var(--line);background:var(--panel)"><b style="color:var(--ink)">No inspections yet in ${esc(BI.dist)}.</b><span>${D.dc[BI.dist]} transformers in this district, none inspected so far.</span><a class="btn" href="#planner">Plan inspections</a></div>`:''}
   <div class="grid kpis bik" style="margin-top:16px">
    <div class="card kpi" style="--k:#3b82f6"><div class="v">${n}</div><div class="l">Total Inspections</div></div>
    <div class="card kpi" style="--k:#e8a33d"><div class="v">${n?avgR.toFixed(2):'—'}</div><div class="l">Average Risk Score</div></div>
