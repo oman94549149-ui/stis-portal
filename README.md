@@ -57,7 +57,7 @@ stis-portal/
 │       ├── apicenter.js       API Center: health checks, query console, endpoints
 │       ├── explorer.js        Transformer Explorer and CSV export
 │       ├── planner.js         Inspection Planner (route ordering, Google Maps link)
-│       ├── report.js          Executive Report (printable)
+│       ├── report.js          Executive Report
 │       ├── geofence.js        Location check before opening Survey123
 │       └── app.js             Registry editor, router, events, search, start-up
 ├── server/                    Optional Node.js host with security headers and /api/health
