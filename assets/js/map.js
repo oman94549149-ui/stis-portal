@@ -47,7 +47,7 @@ function initWebMap(){
     const view=new MapView({container:'wmap',map,popup:{dockEnabled:true,dockOptions:{position:'top-right',breakpoint:false}}});
     view.ui.add(new Home({view}),'top-left');
     view.ui.add(new Expand({view,content:new LayerList({view}),expandTooltip:'Layers',group:'tr'}),'top-right');
-    view.ui.add(new Expand({view,content:new Legend({view}),expandTooltip:'Legend',expanded:true,group:'tr'}),'top-right');
+    view.ui.add(new Expand({view,content:new Legend({view}),expandTooltip:'Legend',group:'tr'}),'top-right');
     view.ui.add(new Expand({view,content:new BasemapGallery({view}),expandTooltip:'Basemaps',group:'tr'}),'top-right');
     view.ui.add(new ScaleBar({view,unit:'metric'}),'bottom-left');
     map.load().catch(e=>{el.innerHTML=`<div class="empty"><div><h4>The web map could not load</h4><p>${esc(e.message||'')}</p></div></div>`});
