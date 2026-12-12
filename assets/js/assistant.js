@@ -1,7 +1,7 @@
 // STIS Unified Operations Portal · STIS Assistant: answers questions from the live ArcGIS data.
 // ---- STIS Assistant: answers questions from the live ArcGIS data (no external AI server) ----
 const AR=t=>/[؀-ۿ]/.test(t||'');
-const DIST={Nizwah:['nizwa','nizwah','نزوى','نزوي'],Sumail:['sumail','samail','سمائل','سمايل'],Rustaq:['rustaq','rustaq','الرستاق','رستاق'],Izki:['izki','إزكي','ازكي'],Nakhl:['nakhl','نخل']};
+const DIST={Nizwah:['nizwa','nizwah','nazwa','نزوى','نزوي','نزوه'],Sumail:['sumail','samail','smail','سمائل','سمايل','سماءل'],Rustaq:['rustaq','rustaq','الرستاق','رستاق'],Izki:['izki','izkī','إزكي','ازكي','أزكي','إزكى','ازكى','أزكى'],Nakhl:['nakhl','نخل']};
 const has=(q,words)=>words.some(w=>q.includes(w));
 const L=(ar,en,a)=>a?ar:en;
 async function ensureData(){if(!DATA)loadData();for(let k=0;!DATA&&k<200;k++)await new Promise(r=>setTimeout(r,100));return DATA}
@@ -79,8 +79,8 @@ function answer(D,raw){
       L(`• تسرب زيت في آخر فحص: ${Ls.filter(i=>i.OIL_LEAK&&i.OIL_LEAK!=='None').length}`,`• Oil leakage in latest inspection: ${Ls.filter(i=>i.OIL_LEAK&&i.OIL_LEAK!=='None').length}`,a),
       top?L(`• الأعلى خطورة: ${txLabel(top)} بدرجة ${top.RISK_SCORE}`,`• Highest risk: ${txLabel(top)} at ${top.RISK_SCORE}`,a):''
     ].filter(Boolean).join('\n');return out}
-  return {t:L('أقدر أجاوب عن: الملخص التنفيذي، أعلى المحوّلات خطورة، المحوّلات الحرجة، تسرب الزيت، الشركات المصنّعة، جودة البيانات، آخر الفحوصات، الإيقاف الفوري، أي منطقة (نزوى، سمائل، الرستاق، إزكي، نخل)، أو محوّل برقم NEDC مثل 8132، أو مقارنة محوّلين مثل "قارن 8132 و 7940".',
-    'I can answer about: executive summary, highest-risk transformers, critical transformers, oil leakage, manufacturers, data quality, latest inspections, immediate shutdowns, any district (Nizwah, Sumail, Rustaq, Izki, Nakhl), a transformer by NEDC ID such as 8132, or a comparison such as "compare 8132 and 7940".',a),chips:[]};
+  return {t:L((aiOn()?'':'تلميح: اربط نموذج ذكاء اصطناعي من AI settings فوق عشان تسأل أي سؤال بأسلوبك.\n\n')+'أقدر أجاوب عن: الملخص التنفيذي، أعلى المحوّلات خطورة، المحوّلات الحرجة، تسرب الزيت، الشركات المصنّعة، جودة البيانات، آخر الفحوصات، الإيقاف الفوري، أي منطقة (نزوى، سمائل، الرستاق، إزكي، نخل)، أو محوّل برقم NEDC مثل 8132، أو مقارنة محوّلين مثل "قارن 8132 و 7940".',
+    (aiOn()?'':'Tip: connect an AI model in AI settings above to ask anything in your own words.\n\n')+'I can answer about: executive summary, highest-risk transformers, critical transformers, oil leakage, manufacturers, data quality, latest inspections, immediate shutdowns, any district (Nizwah, Sumail, Rustaq, Izki, Nakhl), a transformer by NEDC ID such as 8132, or a comparison such as "compare 8132 and 7940".',a),chips:[]};
 }
 
 const AI_CHIPS=['Executive summary','Highest-risk transformers','Critical transformers','Oil leakage','Manufacturers','Data quality','الملخص التنفيذي','حالات تسرب الزيت','نزوى'];
@@ -91,22 +91,41 @@ function aiView(){
   <div class="tabs"><button data-aitab="stis" class="${AITAB==='stis'?'on':''}">STIS Assistant</button><button data-aitab="app" class="${AITAB==='app'?'on':''}">NEDC AI GIS Assistant</button></div>`;
   if(AITAB==='app') return head+`<div class="wshead"><div class="ico">${ic('bot')}</div><div><b>${esc(a.name)}</b><div class="note">${esc(a.url)}</div></div>${pill(a.status)}<div class="sp"><a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">${ic('ext')}Open in new tab</a><button class="btn" data-full="fr">${ic('full')}Full screen</button></div></div><div class="frame" id="fr">${frameFor(a)}</div>`;
   const src=DATA?(DATA.live?'<span class="dot" style="background:var(--ok)"></span>Live ArcGIS data':'<span class="dot" style="background:var(--warn)"></span>Data snapshot of '+fmtT(DATA.at)):'Loading data…';
-  return head+`<div class="card chat" style="padding:0"><div class="wshead" style="padding:14px 16px;margin:0;border-bottom:1px solid var(--line)"><div class="ico">${ic('bot')}</div><div><b>STIS Assistant</b><div class="note" style="display:flex;gap:6px;align-items:center">${src}</div></div><button class="btn" id="chatClear" style="margin-left:auto;height:34px">Clear</button></div>
+  return head+aiSettings()+`<div class="card chat" style="padding:0"><div class="wshead" style="padding:14px 16px;margin:0;border-bottom:1px solid var(--line)"><div class="ico">${ic('bot')}</div><div><b>STIS Assistant</b> ${aiOn()?'<span class="tg" style="--c:var(--acc)">AI</span>':''}<div class="note" style="display:flex;gap:6px;align-items:center">${src}</div></div><button class="btn" id="chatClear" style="margin-left:auto;height:34px">Clear</button></div>
   <div class="msgs" id="msgs">${chats.length?chats.map(chatMsg).join(''):`<div class="m a">Hello. Ask me about transformers, inspections, risk, districts or manufacturers. You can also type a transformer's NEDC ID, for example 8132.<div dir="rtl" style="margin-top:6px">مرحباً، اسألني عن المحوّلات والفحوصات والخطورة والمناطق والشركات المصنّعة، أو اكتب رقم NEDC لأي محوّل.</div></div>`}${AIBUSY?'<div class="m a note">Reading the data…</div>':''}</div>
   <div class="tabs scroll" style="padding:0 12px;margin:0;flex-wrap:nowrap">${AI_CHIPS.map(c=>`<button data-chip="${esc(c)}" style="height:34px;flex:none">${esc(c)}</button>`).join('')}</div>
   <form class="compose" id="chatForm"><input id="chatIn" placeholder="Ask about transformers, risk, districts… / اسأل عن المحوّلات" aria-label="Message" ${AIBUSY?'disabled':''}><button class="btn pri" ${AIBUSY?'disabled':''}>Send</button></form></div>`;
 }
 const rtl=t=>AR(t)?' dir="rtl"':'';
+// Minimal, safe Markdown: text is escaped first, then **bold**, `code`, headings, bullet and numbered lists, and simple tables.
+function md(t){
+  const lines=esc(t||'').split('\n');let out='',list=null,tbl=[];
+  const inl=x=>x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  const flushT=()=>{if(!tbl.length)return;const rows=tbl.filter(r=>!/^\|?\s*:?-{2,}/.test(r)).map(r=>r.replace(/^\||\|$/g,'').split('|').map(c=>inl(c.trim())));out+=`<div class="scroll"><table>${rows.map((r,k)=>`<tr>${r.map(c=>k?`<td>${c}</td>`:`<th>${c}</th>`).join('')}</tr>`).join('')}</table></div>`;tbl=[]};
+  const flushL=()=>{if(list){out+=`</${list}>`;list=null}};
+  for(const l of lines){
+    if(/^\s*\|.*\|\s*$/.test(l)){flushL();tbl.push(l.trim());continue}flushT();
+    let m;
+    if(m=l.match(/^\s*(?:[-*•])\s+(.*)/)){if(list!=='ul'){flushL();out+='<ul>';list='ul'}out+=`<li>${inl(m[1])}</li>`}
+    else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=='ol'){flushL();out+='<ol>';list='ol'}out+=`<li>${inl(m[1])}</li>`}
+    else if(m=l.match(/^#{1,4}\s+(.*)/)){flushL();out+=`<p><b>${inl(m[1])}</b></p>`}
+    else if(l.trim()===''){flushL()}
+    else{flushL();out+=`<p>${inl(l)}</p>`}
+  }
+  flushT();flushL();return out;
+}
 function chatMsg(m){
   if(m.r==='u')return `<div class="m u"${rtl(m.t)}>${esc(m.t)}</div>`;
   const ch=(m.chips||[]).slice(0,10).map(c=>`<button class="btn" style="height:32px;font-size:13px" data-goto="${esc(c.g)}">${esc(c.l)}${c.r!=null?` · ${esc(c.r)}`:''}</button>`).join('');
-  return `<div class="m a"><div style="white-space:pre-wrap"${rtl(m.t)}>${esc(m.t)}</div>${ch?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${ch}</div><div class="note" style="margin-top:6px">${AR(m.t)?'اضغط على محوّل لعرضه على الخريطة':'Select a transformer to show it on the map'}</div>`:''}</div>`;
+  return `<div class="m a"><div class="md"${rtl(m.t)}>${md(m.t)}</div>${ch?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${ch}</div><div class="note" style="margin-top:6px">${AR(m.t)?'اضغط على محوّل لعرضه على الخريطة':'Select a transformer to show it on the map'}</div>`:''}</div>`;
 }
 async function askAI(question){
   if(AIBUSY||!question)return;
   chats.push({r:'u',t:question});AIBUSY=true;route();
   const D=await ensureData();
-  const r=answer(D,question);
-  chats.push({r:'a',t:r.t,chips:r.chips});
+  let r;
+  if(aiOn()){try{r=await llmAnswer(question)}catch(e){r=answer(D,question);r.t=(AR(question)?'تعذّر الوصول لنموذج الذكاء الاصطناعي ('+e.message+'). هذا جواب من القواعد المدمجة:\n\n':'The AI model could not be reached ('+e.message+'). Answer from the built-in rules:\n\n')+r.t}}
+  else r=answer(D,question);
+  chats.push({r:'a',t:r.t,chips:r.chips,ai:!!r.ai});
   AIBUSY=false;store.set('portal.chat2',chats.slice(-40));route();
 }

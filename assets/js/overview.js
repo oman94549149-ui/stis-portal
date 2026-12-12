@@ -18,13 +18,4 @@ function overview(){
   </div>`;
 }
 
-function apiView(){
-  const v=VIEWS.find(x=>x.id==='api');
-  return `<h1>API Center</h1><p class="lead">Register REST endpoints and automation platforms. Health checks run through the portal's backend proxy, so API keys never reach the browser.</p>
-  <div class="grid two"><div class="card"><h3>Endpoints</h3>
-  ${apis.length?`<table class="stack"><thead><tr><th>Name</th><th>Endpoint</th><th>Status</th><th></th></tr></thead><tbody>${apis.map((x,i)=>`<tr><td>${esc(x.name)}</td><td style="word-break:break-all">${esc(x.url)}</td><td>${pill('unverified')}</td><td><button class="btn" data-delapi="${i}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">No endpoints yet. Add your first API on the right.</p>'}
-  <p class="note" style="margin-top:14px">Status stays "Not verified" until the backend proxy (next step) has called the endpoint and received a valid JSON response.</p></div>
-  <form class="card f" id="apiForm"><h3>Add endpoint</h3><label for="an">Name</label><input id="an" required placeholder="e.g. Transformer feature service"><label for="au">URL</label><input id="au" required type="url" placeholder="https://"><label for="am">Method</label><select id="am"><option>GET</option><option>POST</option></select><label for="ak">Secret (stored on the server only)</label><input id="ak" disabled placeholder="Set as an environment variable on the backend"><div style="margin-top:14px"><button class="btn pri">Add endpoint</button></div></form></div>
-  <h3 style="margin:22px 0 10px;font-size:14px">Automation platforms</h3>${workspaceLite(appsIn('api'))}`;
-}
 const workspaceLite=list=>`<div class="grid tiles">${list.map(a=>`<div class="card tile"><div class="top"><div class="ico">${ic(a.icon)}</div><b style="font-size:14px">${esc(a.name)}</b></div><p>${esc(a.desc)}</p>${pill(a.status)}${a.url?`<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">${ic('ext')}Launch</a>`:''}</div>`).join('')}</div>`;

@@ -24,7 +24,7 @@ app.use((req, res, next) => {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://js.arcgis.com",
       "font-src 'self' https://fonts.gstatic.com https://js.arcgis.com",
       "img-src 'self' data: blob: https://*.arcgis.com https://*.arcgisonline.com",
-      "connect-src 'self' https://*.arcgis.com https://*.arcgisonline.com https://nedc-gis-ai-assistant.onrender.com",
+      "connect-src 'self' https://*.arcgis.com https://*.arcgisonline.com https://nedc-gis-ai-assistant.onrender.com https://api.groq.com https://generativelanguage.googleapis.com",
       "worker-src 'self' blob:",
       "frame-src https://*.arcgis.com https://survey123.arcgis.com https://experience.arcgis.com https://storymaps.arcgis.com https://nedc-gis-ai-assistant.onrender.com https://app.powerbi.com",
       "frame-ancestors 'self'",
@@ -49,6 +49,30 @@ app.get('/api/health', async (req, res) => {
 });
 
 // Never serve the server folder or installed packages.
+// Optional AI endpoint for the STIS Assistant (provider "Portal server").
+// The key stays on the server: set AI_API_KEY (and optionally AI_BASE_URL, AI_MODEL) in the environment.
+app.post('/api/chat', express.json({ limit: '200kb' }), async (req, res) => {
+  const key = process.env.AI_API_KEY;
+  if (!key) return res.status(501).json({ error: 'AI_API_KEY is not set on the server' });
+  const messages = Array.isArray(req.body?.messages) ? req.body.messages.slice(-12) : null;
+  if (!messages || !messages.every(m => ['system', 'user', 'assistant'].includes(m.role) && typeof m.content === 'string')) {
+    return res.status(400).json({ error: 'Invalid messages' });
+  }
+  try {
+    const r = await fetch(process.env.AI_BASE_URL || 'https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ model: process.env.AI_MODEL || 'openai/gpt-oss-120b', messages, temperature: 0.2, max_tokens: Math.min(Number(req.body.max_tokens) || 900, 2000) }),
+      signal: AbortSignal.timeout(60000)
+    });
+    const j = await r.json();
+    if (!r.ok) return res.status(502).json({ error: j.error?.message || `Provider returned ${r.status}` });
+    res.json({ content: j.choices?.[0]?.message?.content || '' });
+  } catch (e) {
+    res.status(502).json({ error: e.message });
+  }
+});
+
 app.use(['/server', '/node_modules', '/scripts'], (req, res) => res.status(404).end());
 app.use(express.static(ROOT, { index: 'index.html', extensions: ['html'], dotfiles: 'ignore' }));
 

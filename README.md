@@ -15,8 +15,8 @@ Developed as part of the GIS Web course, Department of Geography, Sultan Qaboos 
 | **Overview** | Critical transformers (Risk Score 80 or above, the web map's rule) pulse on the maps. An alert bar for transformers that need an immediate shutdown. Live figures from ArcGIS Online: transformers, inspections, average Health Index and Risk Score, critical and immediate-shutdown counts. An interactive ArcGIS risk map, a detail card for the latest inspection of the selected transformer, risk bands, overall condition, average risk by manufacturer, the highest-risk table, transformers by district and the latest inspections. Refreshes every 5 minutes. |
 | **GIS & Web Mapping** | Shows the web map, the Experience Builder app, the ArcGIS dashboard, the Survey123 form and the StoryMap inside the portal. The web map opens first. |
 | **Power BI Center** | Opens the Power BI report in Power BI, with Microsoft sign-in. |
-| **API Center** | Lists REST endpoints and automation platforms, including the Make.com scenario. |
-| **AI Agent** | **STIS Assistant**: answers questions in English and Arabic from the live data. It covers the executive summary, highest-risk and critical transformers, oil leakage, manufacturers, data quality, districts, immediate shutdowns, a single transformer by NEDC ID, and a comparison of two transformers. Each answer links to the transformer on the map. The NEDC AI GIS Assistant is also shown in its own tab. |
+| **API Center** | Live health checks for every service (feature service, web map, Survey123, Experience Builder, NEDC AI assistant, AI model). A query console runs SQL where clauses against the live feature service, with presets. You can add and test your own REST endpoints. |
+| **AI Agent** | **STIS Assistant**: connect a free Groq or Google Gemini key in *AI settings* and it answers any question about the data in your own words (English or Arabic), like a chatbot. The key stays in your browser. The model gets a factual summary of the live data with each question and is told not to invent numbers. Without a key it answers from built-in rules It covers the executive summary, highest-risk and critical transformers, oil leakage, manufacturers, data quality, districts, immediate shutdowns, a single transformer by NEDC ID, and a comparison of two transformers. Each answer links to the transformer on the map. The NEDC AI GIS Assistant is also shown in its own tab. |
 | **Transformer Explorer** | Every transformer with its latest inspection. Search by NEDC ID, filter by district, manufacturer or status (inspected, not inspected, risk above 50, critical, immediate shutdown), sort, page through, and export to CSV for Excel. Select a row to show the transformer on the map. |
 | **Inspection Planner** | Chooses the transformers above a minimum Risk Score and puts them in the shortest visiting order from a starting district (nearest neighbour plus 2-opt). Shows the route on an ArcGIS map with the distance of each leg. Opens the route in Google Maps and can copy the visit list. |
 | **Executive Report** | A print-ready report (Print → Save as PDF) with key figures, recommendations generated from the data, transformers requiring action, inspection coverage by district, risk bands and average risk by manufacturer. |
@@ -53,7 +53,9 @@ stis-portal/
 │       ├── live-data.js       Live queries to the ArcGIS feature service, charts and tables
 │       ├── map.js             Interactive map (ArcGIS Maps SDK for JavaScript 4.30)
 │       ├── overview.js        Overview and API Center views
-│       ├── assistant.js       STIS Assistant
+│       ├── ai-llm.js          AI model connection (Groq, Gemini, or the portal server)
+│       ├── assistant.js       STIS Assistant (chat, built-in rules, Markdown answers)
+│       ├── apicenter.js       API Center: health checks, query console, endpoints
 │       ├── explorer.js        Transformer Explorer and CSV export
 │       ├── planner.js         Inspection Planner (route ordering, Google Maps link)
 │       ├── report.js          Executive Report (printable)
@@ -108,6 +110,11 @@ npm start
 | Power BI | Opens in Power BI | Embedding needs a Power BI Pro licence or *Publish to web*, both off for this account |
 | Make.com | Opens in Make | Make does not allow its editor to be embedded |
 | NEDC AI GIS Assistant | Shown inside the portal | Its `/ask` API cannot be called from other sites until CORS is enabled on its server |
+
+## AI model (optional)
+
+- **In the browser:** AI Agent → AI settings. Choose Groq or Google Gemini, paste a free key and click *Save and test*. The key is stored only in that browser.
+- **On the server:** set `AI_API_KEY` (plus `AI_BASE_URL` and `AI_MODEL` if needed) for `server/server.js`, then choose *Portal server* in AI settings. The key never reaches the browser.
 
 ## Security
 
