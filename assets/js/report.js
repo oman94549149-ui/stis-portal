@@ -15,8 +15,8 @@ function reportView(){
   if(mismatch.length)recs.push(`<b>Review ${mismatch.length} inspection${mismatch.length>1?'s':''} where the inspector's priority differs from the calculated risk band,</b> for example ${esc(txLabel(mismatch[0]))}: Risk Score ${mismatch[0].RISK_SCORE} (${band(mismatch[0].RISK_SCORE)[0]}) recorded as ${esc(mismatch[0].PRIORITY)} priority.`);
   if(cov.length)recs.push(`<b>Extend inspection coverage.</b> ${Ls.length} of ${total} transformers (${(Ls.length/total*100).toFixed(1)}%) have been inspected. The lowest coverage is in ${cov.slice(0,2).map(([d,n,k])=>`${esc(d)} (${k} of ${n})`).join(' and ')}.`);
   if(manR.length&&manR[0][1]<5)recs.push(`<b>Treat manufacturer comparisons with care.</b> ${esc(manR[0][0])} has the highest average risk (${manR[0][2].toFixed(1)}) but only ${manR[0][1]} inspected unit${manR[0][1]>1?'s':''}.`);
-  return `<div class="noprint wshead"><div class="sp" style="margin-left:0"><button class="btn pri" data-rp="print">Print or save as PDF</button></div></div>
-  <article class="report card">
+  return `<div class="noprint wshead"><div class="sp" style="margin-left:0"><button class="btn pri" data-rp="pdf">Download PDF</button><button class="btn" data-rp="print">Print</button><span class="note" id="rpMsg"></span></div></div>
+  <article class="report card" id="rpDoc">
    <div class="rhead"><img src="assets/img/stis-logo.webp" alt="STIS" class="rlogo"><div><h1 style="margin:0">Transformer Inspection · Executive Report</h1><p class="note" style="margin:4px 0 0">NEDC · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})} · ${D.live?'Live data from ArcGIS Online, '+fmtT(D.at):'Data snapshot of '+fmtT(D.at)}</p></div></div>
    <h2>Key figures</h2>
    <div class="grid k6 rk">${[[total,'Transformers'],[Ls.length,'Inspected'],[avg('HEALTH_IDX')?.toFixed(1)??'—','Average Health Index'],[avg('RISK_SCORE')?.toFixed(1)??'—','Average Risk Score'],[crit.length,'Critical risk'],[shut.length,'Immediate shutdown']].map(([v,l])=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>
@@ -30,4 +30,20 @@ function reportView(){
    <p class="note" style="margin-top:24px">Source: NEDC_Transformer_Inspection_System feature service (ArcGIS Online), layers TX and Inspections. Priority and action fields reflect the inspector's judgement; Risk bands follow Risk Score = 100 − Health Index.</p>
   </article>`;
 }
-function rpPrint(btn){try{window.print()}catch(e){btn.textContent='Printing is not available in this preview'}}
+function rpPrint(btn){
+  if(btn.dataset.rp==='print'){try{window.print()}catch(e){}$('rpMsg').textContent='If no print window opens, use Download PDF.';return}
+  rpPDF(btn);
+}
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load the PDF tool'));document.head.appendChild(s)})}
+async function rpPDF(btn){
+  const msg=$('rpMsg');btn.disabled=true;msg.textContent='Building the PDF…';
+  try{
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
+    const src=$('rpDoc'),box=document.createElement('div');
+    box.className='pdfmode';box.appendChild(src.cloneNode(true));document.body.appendChild(box);
+    const name=`STIS-Executive-Report-${new Date().toLocaleDateString('en-CA')}.pdf`;
+    await window.html2pdf().set({margin:[10,10,12,10],filename:name,image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,backgroundColor:'#ffffff',useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.card','li']}}).from(box.firstChild).save();
+    box.remove();msg.textContent=`Saved ${name}`;
+  }catch(e){msg.textContent=PREVIEW?'Downloads are blocked in this preview. Open the portal link in Chrome.':'Could not build the PDF: '+e.message}
+  btn.disabled=false;
+}
