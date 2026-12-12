@@ -84,7 +84,7 @@ function liveBlock(){
    <div class="card kpi"><div class="v">${shut}</div><div class="l">Immediate shutdown</div></div>
   </div>
   <div class="grid two" style="margin-top:16px">
-   <div class="card"><h3>Transformer risk map <span class="note" style="font-weight:400">· grey: not inspected · colour: latest Risk Score</span></h3>${PREVIEW?mapSVG(D):'<div id="amap" class="amap"></div>'}<div class="lg">${BANDS.map(b=>`<span><i style="background:${b[3]}"></i>${b[0]}</span>`).join('')}<span><i class="tpk"></i>Not inspected</span><span><i style="background:none;border:2px solid #e5484d"></i>Pulsing: Risk Score 80 or above</span></div></div>
+   <div class="card"><h3>Transformer risk map <span class="note" style="font-weight:400">· ${PREVIEW?'grey: not inspected · colour: latest Risk Score':'NEDC web map · Transformer Risk Category · red rings pulse on Critical'}</span></h3>${PREVIEW?mapSVG(D):'<div id="amap" class="amap"></div>'}<div class="lg" ${PREVIEW?'':'hidden'}>${BANDS.map(b=>`<span><i style="background:${b[3]}"></i>${b[0]}</span>`).join('')}<span><i class="tpk"></i>Not inspected</span><span><i style="background:none;border:2px solid #e5484d"></i>Pulsing: Risk Score 80 or above</span></div></div>
    <div class="card" id="detail">${detail(D)}</div>
   </div>
   <div class="grid three" style="margin-top:16px">

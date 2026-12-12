@@ -4,37 +4,56 @@ let AV=null,AVL=null,PENDZ=null;
 function loadSDK(){return new Promise((ok,no)=>{if(window.require&&window.require.on)return ok();
   const l=document.createElement('link');l.rel='stylesheet';l.href='https://js.arcgis.com/4.30/esri/themes/dark/main.css';document.head.appendChild(l);
   const s=document.createElement('script');s.src='https://js.arcgis.com/4.30/';s.onload=ok;s.onerror=()=>no(new Error('sdk'));document.head.appendChild(s)})}
+// Dark, realistic base map: dark hillshade relief, dark gray canvas, roads and place names (all public Esri tile services).
+function darkBasemap(TileLayer,Basemap,dark){
+  const A='https://services.arcgisonline.com/arcgis/rest/services/';
+  return dark?new Basemap({title:'Dark terrain',id:'stis-dark',
+      baseLayers:[new TileLayer({url:A+'Elevation/World_Hillshade_Dark/MapServer'}),new TileLayer({url:A+'Canvas/World_Dark_Gray_Base/MapServer',opacity:0.55,blendMode:'multiply'}),new TileLayer({url:A+'Reference/World_Transportation/MapServer',opacity:0.28})],
+      referenceLayers:[new TileLayer({url:A+'Canvas/World_Dark_Gray_Reference/MapServer'})]})
+    :new Basemap({title:'Light terrain',id:'stis-light',
+      baseLayers:[new TileLayer({url:A+'Elevation/World_Hillshade/MapServer'}),new TileLayer({url:A+'Canvas/World_Light_Gray_Base/MapServer',opacity:0.6,blendMode:'multiply'}),new TileLayer({url:A+'Reference/World_Transportation/MapServer',opacity:0.35})],
+      referenceLayers:[new TileLayer({url:A+'Canvas/World_Light_Gray_Reference/MapServer'})]});
+}
+const WEBMAP_ID='9bc3acdee8184f3483bb3d3a19b00d89',WEBMAP_PORTAL='https://medco.maps.arcgis.com';
+let AVHL=null;
 async function initMap(){
   const el=$('amap');if(!el||PREVIEW)return;
   try{await loadSDK()}catch(e){el.outerHTML=mapSVG(DATA);return}
-  window.require(['esri/Map','esri/views/MapView','esri/layers/FeatureLayer','esri/layers/TileLayer','esri/Basemap','esri/widgets/Legend','esri/widgets/Home','esri/widgets/BasemapToggle','esri/layers/GraphicsLayer','esri/Graphic'],(Map,MapView,FeatureLayer,TileLayer,Basemap,Legend,Home,BasemapToggle,GraphicsLayer,Graphic)=>{
+  window.require(['esri/WebMap','esri/views/MapView','esri/layers/TileLayer','esri/Basemap','esri/widgets/Legend','esri/widgets/Home','esri/widgets/BasemapToggle','esri/widgets/Expand','esri/layers/GraphicsLayer','esri/Graphic'],(WebMap,MapView,TileLayer,Basemap,Legend,Home,BasemapToggle,Expand,GraphicsLayer,Graphic)=>{
     if(!$('amap'))return;
     const dark=(document.documentElement.dataset.theme||'dark')==='dark';
-    const base=new Basemap({baseLayers:[new TileLayer({url:`https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_${dark?'Dark':'Light'}_Gray_Base/MapServer`})],title:'Gray canvas',id:'canvas'});
-    const sat=new Basemap({baseLayers:[new TileLayer({url:'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer'})],title:'Imagery',id:'sat'});
-    const sym=(c,s)=>({type:'simple-marker',color:c,size:s,outline:{color:dark?'#0b1424':'#ffffff',width:1.2}});
-    const layer=new FeatureLayer({url:FS+'/1',outFields:['*'],title:'Transformers',
-      renderer:{type:'class-breaks',field:'RISK_SCORE',defaultSymbol:sym(dark?[90,110,140,0.75]:[120,130,150,0.8],6),defaultLabel:'Not inspected',
-        classBreakInfos:BANDS.map(b=>({minValue:b[1]===0?0:b[1]+0.0001,maxValue:Math.min(b[2],100),symbol:sym(b[3],13),label:`${b[0]} risk`}))},
-      orderBy:[{field:'RISK_SCORE',order:'ascending'}],
-      popupTemplate:{title:'{FACILITYID} · {NEDC_ID}',content:[{type:'fields',fieldInfos:[{fieldName:'DISTRICT',label:'District'},{fieldName:'MANUFACTUR',label:'Manufacturer'},{fieldName:'RATEDKVA',label:'Rated kVA'},{fieldName:'HEALTH_IDX',label:'Health Index'},{fieldName:'RISK_SCORE',label:'Risk Score'},{fieldName:'MAINT_PRIO',label:'Maintenance priority'},{fieldName:'LAST_INSP',label:'Last inspection',format:{dateFormat:'short-date'}}]}]}});
-    const map=new Map({basemap:base,layers:[layer]});
+    const sat=new Basemap({baseLayers:[new TileLayer({url:'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer'})],referenceLayers:[new TileLayer({url:'https://services.arcgisonline.com/arcgis/rest/services/Reference/World_Boundaries_and_Places/MapServer'})],title:'Imagery',id:'stis-sat'});
+    const map=new WebMap({portalItem:{id:WEBMAP_ID,portal:{url:WEBMAP_PORTAL}}});
     const view=new MapView({container:'amap',map,center:[57.72,23.13],zoom:10,constraints:{snapToZoom:false},popup:{dockEnabled:false}});
-    view.ui.add(new Home({view}),'top-left');
-    view.ui.add(new BasemapToggle({view,nextBasemap:sat}),'bottom-right');
-    view.ui.add(new Legend({view,style:{type:'card',layout:'auto'}}),'bottom-left');
-    layer.when(()=>layer.queryExtent()).then(r=>{if(r.extent)view.goTo(r.extent.expand(1.15),{animate:false})}).catch(()=>{});
-    view.on('click',ev=>view.hitTest(ev,{include:[layer]}).then(h=>{const g=h.results[0]?.graphic?.attributes?.GlobalID_1;if(g&&DATA.latest[g])selectTX(g,false)}));
-    AV=view;AVL=layer;
-    view.when(()=>addCriticalPulse(view,GraphicsLayer,Graphic)).catch(()=>{});
-    if(PENDZ){const p=DATA.tx.find(t=>t.gid===PENDZ);PENDZ=null;if(p)view.when(()=>setTimeout(()=>view.goTo({center:[p.x,p.y],zoom:15}).catch(()=>{}),800))}
+    AV=view;
+    map.load().then(()=>{
+      map.basemap=darkBasemap(TileLayer,Basemap,dark);
+      const layer=map.allLayers.find(l=>l.type==='feature');if(!layer)return;
+      layer.outFields=['*'];AVL=layer;
+      view.ui.add(new Home({view}),'top-left');
+      view.ui.add(new BasemapToggle({view,nextBasemap:sat}),'bottom-right');
+      view.ui.add(new Expand({view,content:new Legend({view}),expandTooltip:'Legend',expanded:innerWidth>900}),'bottom-left');
+      layer.when(()=>layer.queryExtent()).then(r=>{if(r.extent)return view.goTo(r.extent.expand(1.15),{animate:false})}).catch(()=>{}).then(()=>{
+        if(PENDZ){const g=PENDZ;PENDZ=null;highlightTX(g,true)}else if(SELG)highlightTX(SELG,false);
+      });
+      view.on('click',ev=>view.hitTest(ev,{include:[layer]}).then(h=>{const g=h.results[0]?.graphic?.attributes?.GlobalID_1;if(g&&DATA.latest[g])selectTX(g,false)}));
+      addCriticalPulse(view,GraphicsLayer,Graphic);
+    }).catch(()=>{el.outerHTML=mapSVG(DATA)});
   });
+}
+function highlightTX(g,zoom){
+  if(!AV||!AVL)return;
+  AV.whenLayerView(AVL).then(lv=>AVL.queryFeatures({where:`GlobalID_1='${String(g).replace(/[^0-9a-fA-F{}-]/g,'')}'`,returnGeometry:true,outFields:['OBJECTID_1']}).then(r=>{
+    if(AVHL){AVHL.remove();AVHL=null}
+    const f=r.features[0];if(!f)return;AVHL=lv.highlight(f);
+    if(zoom)AV.goTo({target:f.geometry,zoom:15}).catch(()=>{});
+  })).catch(()=>{});
 }
 function selectTX(g,zoom){
   SELG=g;const d=$('detail');if(d)d.innerHTML=detail(DATA);
   document.querySelectorAll('tr.tr').forEach(r=>r.classList.toggle('on',r.dataset.g===g));
   const sv=document.querySelector('svg.rmap');if(sv)sv.outerHTML=mapSVG(DATA);
-  if(zoom&&AV){const p=DATA.tx.find(t=>t.gid===g);if(p)AV.goTo({center:[p.x,p.y],zoom:15}).catch(()=>{})}
+  if(AV&&AVL)highlightTX(g,zoom);
 }
 
 setInterval(()=>{if(DATA&&DATA.live&&!document.hidden)loadData()},5*60*1000);
