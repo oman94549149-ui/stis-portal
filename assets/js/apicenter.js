@@ -10,12 +10,12 @@ const CHECKS=[
 let CHK=store.get('portal.checks',{}),QC={layer:'1',where:'RISK_SCORE >= 80',fields:'FACILITYID,NEDC_ID,DISTRICT,RISK_SCORE,MAINT_PRIO',n:25},QR=null;
 async function runChecks(){
   await Promise.all(CHECKS.map(async c=>{const t0=performance.now();CHK[c.id]={st:'run'};paintChecks();
-    try{const m=await c.run();CHK[c.id]={st:'ok',m,ms:Math.round(performance.now()-t0),at:Date.now()}}catch(e){CHK[c.id]={st:'err',m:e.message,ms:Math.round(performance.now()-t0),at:Date.now()}}
+    try{const m=await c.run();CHK[c.id]={st:'ok',m,ms:Math.round(performance.now()-t0),at:Date.now()}}catch(e){CHK[c.id]={st:/^Not configured/.test(e.message)?'off':'err',m:e.message,ms:Math.round(performance.now()-t0),at:Date.now()}}
     paintChecks()}));
   store.set('portal.checks',CHK);
 }
-function checkRows(){return CHECKS.map(c=>{const r=CHK[c.id]||{};const [t,col]=r.st==='ok'?['Connected','var(--ok)']:r.st==='err'?['Error','var(--err)']:r.st==='run'?['Checking…','var(--acc)']:['Not checked','var(--off)'];
-  return `<div class="row"><span class="dot" style="background:${col}"></span><div style="min-width:0"><b>${esc(c.name)}</b><div class="note">${esc(c.desc)}</div>${r.m?`<div class="note" style="color:${r.st==='err'?'var(--err)':'inherit'}">${esc(r.m)}</div>`:''}</div><small>${t}${r.ms!=null&&r.st!=='run'?' · '+r.ms+' ms':''}</small></div>`}).join('')}
+function checkRows(){return CHECKS.map(c=>{const r=CHK[c.id]||{};const [t,col]=r.st==='ok'?['Connected','var(--ok)']:r.st==='err'?['Error','var(--err)']:r.st==='run'?['Checking…','var(--acc)']:r.st==='off'?['Not configured','var(--off)']:['Not checked','var(--off)'];
+  return `<div class="row"><span class="dot" style="background:${col}"></span><div style="min-width:0"><b>${esc(c.name)}</b><div class="note">${esc(c.desc)}</div>${r.m?`<div class="note" style="color:${r.st==='err'?'var(--err)':'var(--mute)'}">${esc(r.m)}</div>`:''}</div><small>${t}${r.ms!=null&&r.st!=='run'?' · '+r.ms+' ms':''}</small></div>`}).join('')}
 function paintChecks(){const el=$('chk');if(el)el.innerHTML=checkRows()}
 function qUrl(){return `${FS}/${QC.layer}/query?where=${encodeURIComponent(QC.where||'1=1')}&outFields=${encodeURIComponent(QC.fields||'*')}&returnGeometry=false&resultRecordCount=${QC.n}&f=json`}
 async function runQuery(){
