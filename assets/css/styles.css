@@ -111,3 +111,9 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .md code{font-size:12px;padding:1px 5px;border-radius:4px;background:light-dark(#e8edf4,#1a2539)}
 details.card summary{list-style:none}details.card summary::-webkit-details-marker{display:none}details.card summary::before{content:'▸ ';color:var(--mute)}details.card[open] summary::before{content:'▾ '}
 
+
+.hb{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2.6em;gap:10px;align-items:center;width:100%;background:none;border:0;padding:5px 4px;border-radius:6px;font-size:13px;color:var(--ink);text-align:left}
+.hb:hover{background:light-dark(#eef2f8,#16213a)}.hb.on{background:light-dark(#e6efff,#172a4d)}.hb.dim{opacity:.45}
+.hb i{height:14px;border-radius:3px;background:light-dark(#e8edf4,#1a2539);display:block}.hb i b{display:block;height:100%;border-radius:3px}.hb em{font-style:normal;font-weight:600;text-align:right}
+.bik .kpi{border-left:4px solid var(--k)}.bif{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.trend{width:100%;height:auto}.trend .gl{stroke:var(--line)}.trend .ax{font:12px Inter;fill:var(--mute)}

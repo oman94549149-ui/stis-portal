@@ -14,7 +14,7 @@ Developed as part of the GIS Web course, Department of Geography, Sultan Qaboos 
 |---|---|
 | **Overview** | Critical transformers (Risk Score 80 or above, the web map's rule) pulse on the maps. An alert bar for transformers that need an immediate shutdown. Live figures from ArcGIS Online: transformers, inspections, average Health Index and Risk Score, critical and immediate-shutdown counts. An interactive ArcGIS risk map, a detail card for the latest inspection of the selected transformer, risk bands, overall condition, average risk by manufacturer, the highest-risk table, transformers by district and the latest inspections. Refreshes every 5 minutes. |
 | **GIS & Web Mapping** | Shows the web map, the Experience Builder app, the ArcGIS dashboard, the Survey123 form and the StoryMap inside the portal. The web map opens first. |
-| **Power BI Center** | Opens the Power BI report in Power BI, with Microsoft sign-in. |
+| **Power BI Center** | The *Transformer Inspection — Executive Overview* report rebuilt inside the portal on the live ArcGIS data, with the same measures as the Power BI report: Total Inspections, Average Risk Score, At Risk (Poor or Critical), Critical Inspections, Transformer Condition, Average Risk by Manufacturer, Geographic Risk Overview, Risk Trend Over Time and Highest-Risk Transformers. Slicers for district, manufacturer, condition and inspection type; click any bar to filter. A button opens the original report in Power BI. |
 | **API Center** | Live health checks for every service (feature service, web map, Survey123, Experience Builder, NEDC AI assistant). A query console runs SQL where clauses against the live feature service, with presets. You can add and test your own REST endpoints. |
 | **AI Agent** | The NEDC AI GIS Assistant inside the portal: transformer cards, inspection history, comparisons, executive summaries and PDF reports from live ArcGIS data. |
 | **Transformer Explorer** | Every transformer with its latest inspection. Search by NEDC ID, filter by district, manufacturer or status (inspected, not inspected, risk above 50, critical, immediate shutdown), sort, page through, and export to CSV for Excel. Select a row to show the transformer on the map. |
@@ -54,6 +54,7 @@ stis-portal/
 │       ├── map.js             Interactive map (ArcGIS Maps SDK for JavaScript 4.30)
 │       ├── overview.js        Overview and API Center views
 │       ├── ai-agent.js        AI Agent page (NEDC AI GIS Assistant)
+│       ├── bi.js              Power BI Center (executive overview on live data)
 │       ├── apicenter.js       API Center: health checks, query console, endpoints
 │       ├── explorer.js        Transformer Explorer and CSV export
 │       ├── planner.js         Inspection Planner (route ordering, Google Maps link)
@@ -106,7 +107,7 @@ npm start
 |---|---|---|
 | ArcGIS Online (web map, Experience Builder, dashboard, Survey123, StoryMap) | Shown inside the portal | Items are public |
 | Feature service | Queried live from the browser | Public. The service allows calls from any site (CORS `*`) |
-| Power BI | Opens in Power BI | Embedding needs a Power BI Pro licence or *Publish to web*, both off for this account |
+| Power BI | Report rebuilt in the portal; original opens in Power BI | Embedding the original needs a Power BI Pro licence or *Publish to web*, both off for this account |
 | Make.com | Opens in Make | Make does not allow its editor to be embedded |
 | NEDC AI GIS Assistant | Shown inside the portal | Its `/ask` API cannot be called from other sites until CORS is enabled on its server |
 
