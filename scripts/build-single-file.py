@@ -8,13 +8,13 @@ import base64, pathlib, re
 root = pathlib.Path(__file__).resolve().parents[1]
 html = (root / "index.html").read_text(encoding="utf-8")
 css = (root / "assets/css/styles.css").read_text(encoding="utf-8")
-html = html.replace('<link rel="stylesheet" href="assets/css/styles.css">', f"<style>\n{css}</style>")
+html = re.sub(r'<link rel="stylesheet" href="assets/css/styles\.css(\?v=\d+)?">', lambda m: f"<style>\n{css}</style>", html)
 
 def inline_js(m):
     src = (root / m.group(1)).read_text(encoding="utf-8")
     return f"<script>\n{src}</script>"
 
-html = re.sub(r'<script src="(assets/js/[^"]+)"></script>', inline_js, html)
+html = re.sub(r'<script src="(assets/js/[^"?]+)(?:\?v=\d+)?"></script>', inline_js, html)
 logo = base64.b64encode((root / "assets/img/stis-logo.webp").read_bytes()).decode()
 html = html.replace("assets/img/stis-logo.webp", f"data:image/webp;base64,{logo}")
 out = root / "dist" / "stis-portal.html"

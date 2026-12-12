@@ -94,6 +94,7 @@ npm start
 
 - **Applications**: edit `DEFAULT_APPS` in `assets/js/core.js`, or use the Application Registry page. Changes made on that page are kept in the browser.
 - **Feature service**: change `FS` at the top of `assets/js/live-data.js`.
+- **After changing a file**, bump the `?v=` number on its `<script>` or `<link>` tag in `index.html` so browsers load the new version.
 - **Status labels** are honest by design. An application shows **Connected** only after it has been tested. *Not verified* means its link is registered but untested. *External launch* means the platform does not allow embedding.
 
 ## Integration notes
