@@ -4,8 +4,7 @@ const CHECKS=[
  {id:'wm',name:'NEDC web map',desc:'ArcGIS Online item 9bc3…0d89',run:async()=>{const j=await fetch('https://medco.maps.arcgis.com/sharing/rest/content/items/9bc3acdee8184f3483bb3d3a19b00d89?f=json').then(r=>r.json());if(j.error)throw new Error(j.error.message);return `${j.title} · ${j.access}`}},
  {id:'s123',name:'Survey123 form',desc:'survey123.arcgis.com',run:async()=>{await fetch('https://survey123.arcgis.com/share/637eb3dff56e498eb54ec2251a1b453f',{mode:'no-cors'});return 'Reachable'}},
  {id:'exb',name:'Experience Builder app',desc:'experience.arcgis.com',run:async()=>{await fetch('https://experience.arcgis.com/experience/e9bd0cde9bc14365918cc37f9346f064',{mode:'no-cors'});return 'Reachable'}},
- {id:'nedcai',name:'NEDC AI GIS Assistant',desc:'nedc-gis-ai-assistant.onrender.com',run:async()=>{await fetch('https://nedc-gis-ai-assistant.onrender.com/health',{mode:'no-cors'});return 'Reachable (server may take up to a minute to wake)'}},
- {id:'llm',name:'AI model for STIS Assistant',desc:'Groq, Gemini or the portal server',run:async()=>{const c=aiCfg();if(!c.provider||c.provider==='none')throw new Error('Not configured: add a key in AI Agent → AI settings');await llmPing(c);return `${AI_PROVIDERS[c.provider].name} · ${c.model}`}}
+ {id:'nedcai',name:'NEDC AI GIS Assistant',desc:'nedc-gis-ai-assistant.onrender.com',run:async()=>{await fetch('https://nedc-gis-ai-assistant.onrender.com/health',{mode:'no-cors'});return 'Reachable (server may take up to a minute to wake)'}}
 ];
 let CHK=store.get('portal.checks',{}),QC={layer:'1',where:'RISK_SCORE >= 80',fields:'FACILITYID,NEDC_ID,DISTRICT,RISK_SCORE,MAINT_PRIO',n:25},QR=null;
 async function runChecks(){

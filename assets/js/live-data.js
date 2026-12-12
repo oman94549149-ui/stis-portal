@@ -29,6 +29,8 @@ async function loadData(force){
   }
   LOADING=false;if((location.hash.slice(1)||'overview')==='overview')route();
 }
+function txLabel(i){const t=i.tx;return `${t.fac||'—'}${t.nedc?' (ZONE2_'+t.nedc+')':''}`}
+async function ensureData(){if(!DATA)loadData();for(let k=0;!DATA&&k<200;k++)await new Promise(r=>setTimeout(r,100));return DATA}
 const fmtD=ms=>new Date(ms).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
 const fmtT=ms=>new Date(ms).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 const tag=(v,c)=>`<span class="tg" style="--c:${c}">${esc(v??'—')}</span>`;

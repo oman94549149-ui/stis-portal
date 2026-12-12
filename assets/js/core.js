@@ -45,7 +45,6 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 let apps=store.get('portal.apps',DEFAULT_APPS).filter(a=>a.cat!=='microdot'&&a.cat!=='builder').map(a=>['storymap','survey','agoldash','exb','ai'].includes(a.id)&&a.status==='unverified'?{...a,status:'verified'}:a).map(a=>a.id==='webmap'?{...a,url:DEFAULT_APPS.find(d=>d.id==='webmap').url,open:undefined,webmap:'9bc3acdee8184f3483bb3d3a19b00d89',portal:'https://medco.maps.arcgis.com',status:'verified'}:a).map(s=>s.id==='pbi'&&s.status==='auth'?{...s,type:'external',status:'external'}:s).map(s=>{const d=DEFAULT_APPS.find(x=>x.id===s.id);return d&&!s.url&&d.url?{...s,url:d.url,open:d.open,desc:d.desc,auth:d.auth,status:d.status}:s});
 let apis=store.get('portal.apis',[]);
 let activity=store.get('portal.activity',[]);
-let chats=store.get('portal.chat2',[]);
 const saveApps=()=>store.set('portal.apps',apps);
 const log=t=>{activity.unshift({t,at:Date.now()});activity=activity.slice(0,12);store.set('portal.activity',activity)};
 // Inside the Claude preview, other sites cannot be framed. The deployed portal embeds them.
