@@ -20,7 +20,7 @@ app.use((req, res, next) => {
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
     'Content-Security-Policy': [
       "default-src 'self'",
-      "script-src 'self' blob: https://js.arcgis.com https://cdnjs.cloudflare.com",
+      "script-src 'self' blob: https://js.arcgis.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://js.arcgis.com",
       "font-src 'self' https://fonts.gstatic.com https://js.arcgis.com",
       "img-src 'self' data: blob: https://*.arcgis.com https://*.arcgisonline.com",

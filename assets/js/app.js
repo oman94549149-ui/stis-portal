@@ -45,7 +45,7 @@ document.addEventListener('click',e=>{
   const g=e.target.closest('[data-g]');if(g){selectTX(g.dataset.g,true);return}
   if(e.target.closest('#refresh')){DATA=null;loadData(true);route();return}
   const j=e.target.closest('[data-jump]');if(j){e.preventDefault();document.getElementById(j.dataset.jump)?.scrollIntoView({behavior:'smooth'});return}
-  const t=e.target.closest('[data-sel],[data-edit],[data-full],[data-delapi],[data-open],#resetApps,[data-goto],[data-ex],[data-pl],[data-rp]');if(!t)return;
+  const t=e.target.closest('[data-sel],[data-edit],[data-full],[data-delapi],[data-open],#resetApps,[data-goto],[data-ex],[data-pl]');if(!t)return;
   if(t.dataset.sel){store.set('portal.sel2.'+t.dataset.view,t.dataset.sel);log('Opened '+apps.find(a=>a.id===t.dataset.sel).name);route()}
   else if(t.dataset.edit!==undefined){editApp(t.dataset.edit)}
   else if(t.dataset.full){const el=$(t.dataset.full);el.requestFullscreen?.().catch(()=>{})}
@@ -55,7 +55,6 @@ document.addEventListener('click',e=>{
   else if(t.dataset.goto!==undefined){if(!t.dataset.goto)return;SELG=t.dataset.goto;PENDZ=SELG;if(location.hash==='#overview')route();else location.hash='overview'}
   else if(t.dataset.ex){exAction(t.dataset.ex,t)}
   else if(t.dataset.pl){plCopy(t)}
-  else if(t.dataset.rp){rpPrint(t)}
 });
 document.addEventListener('submit',e=>{
   if(e.target.id==='apiForm'){e.preventDefault();apis.push({name:$('an').value.trim(),url:$('au').value.trim(),method:$('am').value});store.set('portal.apis',apis);log('Added API '+$('an').value.trim());route()}
