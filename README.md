@@ -12,7 +12,7 @@ Developed as part of the GIS Web course, Department of Geography, Sultan Qaboos 
 
 | Area | What it does |
 |---|---|
-| **Overview** | An alert bar for transformers that need an immediate shutdown. Live figures from ArcGIS Online: transformers, inspections, average Health Index and Risk Score, critical and immediate-shutdown counts. An interactive ArcGIS risk map, a detail card for the latest inspection of the selected transformer, risk bands, overall condition, average risk by manufacturer, the highest-risk table, transformers by district and the latest inspections. Refreshes every 5 minutes. |
+| **Overview** | Critical transformers (Risk Score 80 or above, the web map's rule) pulse on the maps. An alert bar for transformers that need an immediate shutdown. Live figures from ArcGIS Online: transformers, inspections, average Health Index and Risk Score, critical and immediate-shutdown counts. An interactive ArcGIS risk map, a detail card for the latest inspection of the selected transformer, risk bands, overall condition, average risk by manufacturer, the highest-risk table, transformers by district and the latest inspections. Refreshes every 5 minutes. |
 | **GIS & Web Mapping** | Shows the web map, the Experience Builder app, the ArcGIS dashboard, the Survey123 form and the StoryMap inside the portal. The web map opens first. |
 | **Power BI Center** | Opens the Power BI report in Power BI, with Microsoft sign-in. |
 | **API Center** | Lists REST endpoints and automation platforms, including the Make.com scenario. |
@@ -20,6 +20,7 @@ Developed as part of the GIS Web course, Department of Geography, Sultan Qaboos 
 | **Transformer Explorer** | Every transformer with its latest inspection. Search by NEDC ID, filter by district, manufacturer or status (inspected, not inspected, risk above 50, critical, immediate shutdown), sort, page through, and export to CSV for Excel. Select a row to show the transformer on the map. |
 | **Inspection Planner** | Chooses the transformers above a minimum Risk Score and puts them in the shortest visiting order from a starting district (nearest neighbour plus 2-opt). Shows the route on an ArcGIS map with the distance of each leg. Opens the route in Google Maps and can copy the visit list. |
 | **Executive Report** | A print-ready report (Print → Save as PDF) with key figures, recommendations generated from the data, transformers requiring action, inspection coverage by district, risk bands and average risk by manufacturer. |
+| **Location check** | **Start inspection** (detail card) and **Inspect** (Explorer) read the device GPS. They open the Survey123 form only within 30 m of the transformer, with GPS accuracy of 25 m or better. See [docs/survey123-location-check.md](docs/survey123-location-check.md) for the matching rule inside the form. |
 | **Application Registry** | Add, edit or remove applications without touching the code. |
 | **Everywhere** | Global search (Ctrl + K), dark and light modes, full-screen workspaces, phone layout. |
 
@@ -56,6 +57,7 @@ stis-portal/
 │       ├── explorer.js        Transformer Explorer and CSV export
 │       ├── planner.js         Inspection Planner (route ordering, Google Maps link)
 │       ├── report.js          Executive Report (printable)
+│       ├── geofence.js        Location check before opening Survey123
 │       └── app.js             Registry editor, router, events, search, start-up
 ├── server/                    Optional Node.js host with security headers and /api/health
 ├── scripts/build-single-file.py   Builds dist/stis-portal.html (one file, opens with a double-click)
