@@ -31,9 +31,9 @@ function route(){
   const id=(location.hash.slice(1)||'overview');const v=VIEWS.find(x=>x.id===id)||VIEWS[0];
   renderNav(v.id);
   $('crumb').innerHTML=`Portal / <b>${v.name}</b>`;
-  const R={overview,registry,bi:biView,api:apiView,ai:aiView,assets:explorerView,health:hiView,about:aboutView,planner:plannerView,report:reportView};
+  const R={overview,registry,bi:biView,api:apiView,ai:aiView,assets:explorerView,health:hiView,spatial:spatialView,about:aboutView,planner:plannerView,report:reportView};
   $('view').innerHTML=R[v.id]?R[v.id]():workspace(v);
-  PV=null;if(v.id==='planner')initPlanMap();
+  PV=null;if(v.id==='planner')initPlanMap();if(v.id==='spatial')initSpatialMap();
   if($('wmap'))initWebMap();
   $('side').classList.remove('open');
   AV=null;if(v.id==='overview'&&$('amap'))initMap();
@@ -62,10 +62,12 @@ document.addEventListener('submit',e=>{
 // search
 const q=$('q'),res=$('res');let hits=[],hi=0;
 function search(){const s=q.value.trim().toLowerCase();if(!s){res.style.display='none';return}
-  hits=[...VIEWS.map(v=>({n:v.name,k:'Workspace',h:'#'+v.id,i:v.icon})),...apps.map(a=>({n:a.name,k:STATUS[a.status][0],h:'#'+(VIEWS.find(v=>v.cat===a.cat)?.id||'registry'),i:a.icon,app:a}))].filter(x=>(x.n+' '+(x.app?.desc||'')).toLowerCase().includes(s)).slice(0,8);hi=0;
+  const base=[...VIEWS.map(v=>({n:v.name,k:'Workspace',h:'#'+v.id,i:v.icon})),...apps.map(a=>({n:a.name,k:STATUS[a.status][0],h:'#'+(VIEWS.find(v=>v.cat===a.cat)?.id||'registry'),i:a.icon,app:a}))].filter(x=>(x.n+' '+(x.app?.desc||'')).toLowerCase().includes(s)).slice(0,5);
+  const txh=DATA&&s.length>=2?DATA.tx.filter(t=>t.gid&&[t.nedc,'zone2_'+t.nedc,t.fac,t.dist,t.manu].some(v=>String(v||'').toLowerCase().includes(s))).sort((a,b)=>{const x=String(a.nedc).toLowerCase().startsWith(s.replace('zone2_','')),y=String(b.nedc).toLowerCase().startsWith(s.replace('zone2_',''));return y-x||(DATA.latest[b.gid]?.RISK_SCORE??-1)-(DATA.latest[a.gid]?.RISK_SCORE??-1)}).slice(0,6).map(t=>{const i=DATA.latest[t.gid];return {n:`${t.fac||'Transformer'} ${t.nedc?'· ZONE2_'+t.nedc:''}`,k:`${t.dist||''}${i?' · Risk '+i.RISK_SCORE:' · Not inspected'}`,h:'#overview',i:'map',tx:t.gid}}):[];
+  hits=[...base,...txh];hi=0;
   res.innerHTML=hits.map((x,i)=>`<a href="${x.h}" class="${i===hi?'sel':''}" data-i="${i}">${ic(x.i)}<span>${esc(x.n)}</span><small class="note" style="margin-left:auto">${esc(x.k)}</small></a>`).join('')||'<div style="padding:12px" class="note">No matches</div>';res.style.display='block'}
-const pick=x=>{if(!x)return;if(x.app){const v=VIEWS.find(v=>v.cat===x.app.cat);if(v)store.set('portal.sel2.'+v.id,x.app.id)}location.hash=x.h;q.value='';res.style.display='none';route()};
-q.addEventListener('input',search);
+const pick=x=>{if(!x)return;if(x.tx){SELG=x.tx;PENDZ=x.tx;q.value='';res.style.display='none';if(location.hash==='#overview')route();else location.hash='overview';return}if(x.app){const v=VIEWS.find(v=>v.cat===x.app.cat);if(v)store.set('portal.sel2.'+v.id,x.app.id)}location.hash=x.h;q.value='';res.style.display='none';route()};
+q.addEventListener('input',search);q.addEventListener('focus',()=>{if(!DATA)loadData().then(()=>{if(q.value.trim())search()})});
 q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==="ArrowDown"?1:-1)+hits.length)%hits.length;[...res.children].forEach((c,i)=>c.classList.toggle('sel',i===hi))}if(e.key==='Enter'){e.preventDefault();pick(hits[hi])}if(e.key==='Escape'){res.style.display='none'}});
 res.addEventListener('click',e=>{const a=e.target.closest('[data-i]');if(a){e.preventDefault();pick(hits[+a.dataset.i])}});
 document.addEventListener('keydown',e=>{const g=e.target.closest?.('[data-g]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectTX(g.dataset.g,true)}});

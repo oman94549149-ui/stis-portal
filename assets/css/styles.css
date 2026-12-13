@@ -155,3 +155,5 @@ details.card summary{list-style:none}details.card summary::-webkit-details-marke
 .f .msq{width:100%;margin-bottom:6px;min-height:34px;font-size:14px}.msa{display:flex;gap:6px;margin-bottom:6px}.msa .btn{height:30px;font-size:12px;flex:1}
 .msi{display:flex!important;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;cursor:pointer;margin:0!important;font-weight:400!important;color:var(--ink)!important}
 .msi:hover{background:var(--bg)}.f .msi input{width:16px!important;height:16px;min-height:0;padding:0;flex:none;margin:0;accent-color:var(--acc)}.msi{font-size:14px;line-height:1.3}.msi span{flex:1}
+
+.sakp{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:900px){.sakp{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -16,6 +16,8 @@ const ICONS={
  route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/>',
  doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".8" fill="currentColor"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
  gauge:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.5"/>',
  full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'
 };
@@ -39,6 +41,7 @@ const DEFAULT_APPS=[
  {id:'agoldash',name:'Transformer Inspection Dashboard',cat:'gis',icon:'chart',desc:'ArcGIS Dashboard: coverage, Health Index, Risk Score.',url:'https://medco.maps.arcgis.com/apps/dashboards/14b216f903bb44f09ad2596cadf20f1f',type:'embed',auth:'Public',status:'verified'},
  {id:'survey',name:'Transformer Smart Inspection',cat:'gis',icon:'form',desc:'Survey123 field inspection form.',url:'https://survey123.arcgis.com/share/637eb3dff56e498eb54ec2251a1b453f',type:'embed',auth:'Public',status:'verified'},
  {id:'storymap',name:'NEDC Project StoryMap',cat:'gis',icon:'story',desc:'Project story: challenge, workflow, dashboards and AI.',url:'https://storymaps.arcgis.com/stories/e70ee9cad8ac476eaf853c44fe3055f7',type:'embed',auth:'Public',status:'verified'},
+ {id:'geomind',name:'Geomind Portal',cat:'gis',icon:'globe',desc:'AI-powered cloud GIS platform (AMAN): datasets, layers, maps, 3D scenes, spatial analysis and workflows.',url:'https://app.geo-mind.ai/',type:'external',auth:'Geomind account',status:'external'},
  {id:'pbi',name:'NEDC Transformer Inspection – Power BI',cat:'bi',icon:'chart',desc:'Executive analytics: risk, manufacturers, trends.',url:'https://app.powerbi.com/groups/me/reports/d8cc7579-8431-4f28-a870-4fe7b6bf2f0f/beb721a8c7ed2b331147',type:'embed',auth:'Microsoft account',status:'auth'},
  {id:'make',name:'Make.com – Integration Survey123',cat:'api',icon:'flow',desc:'Automation: Survey123 → PDF report → Gmail.',url:'https://eu1.make.com/2285562/scenarios/6849208/edit',type:'external',auth:'Make account',status:'external'},
  {id:'ai',name:'NEDC AI GIS Assistant',cat:'ai',icon:'bot',desc:'AI assistant for transformer and inspection data.',url:'https://nedc-gis-ai-assistant.onrender.com',type:'embed',auth:'None',status:'verified'}
@@ -47,6 +50,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 let apps=store.get('portal.apps',DEFAULT_APPS).filter(a=>a.cat!=='microdot'&&a.cat!=='builder').map(a=>['storymap','survey','agoldash','exb','ai'].includes(a.id)&&a.status==='unverified'?{...a,status:'verified'}:a).map(a=>a.id==='webmap'?{...a,url:DEFAULT_APPS.find(d=>d.id==='webmap').url,open:undefined,webmap:'9bc3acdee8184f3483bb3d3a19b00d89',portal:'https://medco.maps.arcgis.com',status:'verified'}:a).map(s=>s.id==='pbi'?{...s,type:'embed',status:'auth'}:s).map(s=>{const d=DEFAULT_APPS.find(x=>x.id===s.id);return d&&!s.url&&d.url?{...s,url:d.url,open:d.open,desc:d.desc,auth:d.auth,status:d.status}:s});
 let apis=store.get('portal.apis',[]);
 let activity=store.get('portal.activity',[]);
+if(!apps.some(a=>a.id==='geomind'))apps.push(DEFAULT_APPS.find(a=>a.id==='geomind'));
 const saveApps=()=>store.set('portal.apps',apps);
 const log=t=>{activity.unshift({t,at:Date.now()});activity=activity.slice(0,12);store.set('portal.activity',activity)};
 // Inside the Claude preview, other sites cannot be framed. The deployed portal embeds them.
@@ -60,6 +64,7 @@ const VIEWS=[
  {id:'ai',name:'AI Agent',icon:'bot',grp:'Workspaces',cat:'ai'},
  {id:'assets',name:'Transformer Explorer',icon:'list',grp:'Operations'},
  {id:'health',name:'Health Index Calculator',icon:'gauge',grp:'Operations'},
+ {id:'spatial',name:'Spatial Analysis',icon:'target',grp:'Operations'},
  {id:'planner',name:'Inspection Planner',icon:'route',grp:'Operations'},
  {id:'report',name:'Executive Report',icon:'doc',grp:'Operations'},
  {id:'registry',name:'Application Registry',icon:'grid',grp:'Administration'},
