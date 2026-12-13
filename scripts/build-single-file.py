@@ -18,6 +18,9 @@ html = re.sub(r'<script src="(assets/js/[^"?]+)(?:\?v=\d+)?"></script>', inline_
 for img in sorted((root / "assets/img").glob("*.webp")):
     b64 = base64.b64encode(img.read_bytes()).decode()
     html = html.replace(f"assets/img/{img.name}", f"data:image/webp;base64,{b64}")
+for vid in sorted((root / "assets/video").glob("*.mp4")):
+    b64 = base64.b64encode(vid.read_bytes()).decode()
+    html = html.replace(f"assets/video/{vid.name}", f"data:video/mp4;base64,{b64}")
 out = root / "dist" / "stis-portal.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding="utf-8")

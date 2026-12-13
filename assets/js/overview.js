@@ -16,6 +16,8 @@ function introHero(){
    <div class="card"><span class="hn">02</span><h3>Our solution</h3><p class="note">A Survey123 field form feeds ArcGIS Online. Every inspection gets a Health Index and Risk Score, appears on the web map, produces a PDF report through Make.com, and flows into Power BI and an AI assistant.</p></div>
    <div class="card"><span class="hn">03</span><h3>The value</h3><p class="note">Better data quality, a clear view of critical transformers, faster reports, and inspection priorities set by risk and location instead of by habit.</p></div>
   </div>
+  <div class="card hvid"><div class="wshead" style="margin:0 0 10px"><div><h3 style="margin:0">The field inspection story</h3><div class="note">One minute, from the engineer on site to the decision on the map</div></div></div>
+   <video controls preload="metadata" playsinline poster="assets/img/story-poster.webp"><source src="assets/video/stis-story.mp4" type="video/mp4">Your browser cannot play this video.</video></div>
   <div class="card hflow"><h3>How the system works</h3><div class="hfl">${[['form','Field inspection','Survey123 form, checked by GPS location'],['map','ArcGIS Online','Feature service and web map'],['gauge','Health Index','13 condition fields, 100 points, Risk = 100 − HI'],['flow','Automation','Make.com builds and emails the PDF report'],['chart','Analytics','Power BI and ArcGIS dashboards'],['bot','AI assistant','Questions about the live data']].map(([i,t,d],k)=>`${k?'<span class="har">→</span>':''}<div class="hfs"><div class="ico">${ic(i)}</div><b>${t}</b><span class="note">${d}</span></div>`).join('')}</div></div>
   <div class="hgo"><button class="btn pri" data-scroll="opsTop">Operations overview ↓</button></div>`;
 }

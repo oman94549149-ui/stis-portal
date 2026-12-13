@@ -181,3 +181,6 @@ details.card summary{list-style:none}details.card summary::-webkit-details-marke
 
 .squ{display:flex;align-items:center;gap:14px}.squ img{height:84px;width:auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
 .squ div{display:flex;flex-direction:column;gap:2px}.squ b{font-size:22px;line-height:1.15;color:light-dark(#8a6a1f,#efe2c8)}.squ span{font-size:15px;color:light-dark(#6b5a3a,#c9b994)}
+
+.hvid{margin-top:16px}.hvid video{display:block;width:100%;max-height:72vh;border-radius:10px;background:#000;aspect-ratio:16/9}
+.alnote{display:block;margin-top:4px;font-size:12px;color:var(--mute);font-weight:400}
