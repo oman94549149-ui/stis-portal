@@ -2,7 +2,7 @@
 function renderNav(cur){
   let g='',html='';
   VIEWS.forEach(v=>{if(v.grp!==g){g=v.grp;html+=`<div class="grp">${g}</div>`}
-    const st=v.cat?worst(appsIn(v.cat)):null;
+    const va=v.app&&apps.find(a=>a.id===v.app);const st=va?va.status:v.cat?worst(appsIn(v.cat)):null;
     html+=`<a href="#${v.id}" class="${cur===v.id?'on':''}">${ic(v.icon)}${v.name}${st?`<span class="dot" title="${STATUS[st][0]}" style="background:${STATUS[st][1]}"></span>`:''}</a>`});
   $('nav').innerHTML=html;
 }
@@ -17,12 +17,12 @@ function frameFor(a){
 }
 
 function workspace(v){
-  const list=appsIn(v.cat);
+  const list=v.app?apps.filter(a=>a.id===v.app):appsIn(v.cat);
   let sel=store.get('portal.sel2.'+v.id,list[0]?.id);
   if(!list.find(a=>a.id===sel)) sel=list[0]?.id;
   const a=list.find(x=>x.id===sel);
-  const intro={gis:'ArcGIS Online maps, dashboards, Survey123 and Experience Builder apps.',bi:'Power BI reports, embedded with Microsoft sign-in.',microdot:'Dedicated workspace for the MicroDOT platform.',builder:'Dedicated workspace for the AI Builder platform.'}[v.cat]||'';
-  return `<h1>${v.name}</h1><p class="lead">${intro}</p>
+  const intro=v.app?'':{gis:'ArcGIS Online maps, dashboards, Survey123 and Experience Builder apps.',bi:'Power BI reports, embedded with Microsoft sign-in.',microdot:'Dedicated workspace for the MicroDOT platform.',builder:'Dedicated workspace for the AI Builder platform.'}[v.cat]||'';
+  return `<h1>${v.name}</h1>${intro?`<p class="lead">${intro}</p>`:''}
   ${list.length>1?`<div class="tabs">${list.map(x=>`<button data-sel="${x.id}" data-view="${v.id}" class="${x.id===sel?'on':''}">${esc(x.name)}</button>`).join('')}</div>`:''}
   ${a?`<div class="wshead"><div class="ico">${ic(a.icon)}</div><div><b>${esc(a.name)}</b><div class="note">${esc(a.desc)}</div></div>${pill(a.status)}
    <div class="sp">${a.url?`<a class="btn" href="${esc(a.open||a.url)}" target="_blank" rel="noopener">${ic('ext')}Open in Map Viewer</a>`.replace('Open in Map Viewer',a.open?'Open in Map Viewer':'Open in new tab'):''}<button class="btn" data-full="fr">${ic('full')}Full screen</button><button class="btn" data-edit="${a.id}">Configure</button></div></div>

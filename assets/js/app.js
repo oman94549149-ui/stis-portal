@@ -13,7 +13,7 @@ function editApp(id){
   <label for="fn">Name</label><input id="fn" required value="${esc(a.name)}">
   <label for="fd">Description</label><input id="fd" value="${esc(a.desc)}">
   <label for="fu">URL</label><input id="fu" type="url" value="${esc(a.url)}" placeholder="https://">
-  <label for="fc">Workspace</label><select id="fc">${VIEWS.filter(v=>v.cat).map(v=>`<option value="${v.cat}" ${v.cat===a.cat?'selected':''}>${v.name}</option>`).join('')}</select>
+  <label for="fc">Workspace</label><select id="fc">${[['gis','GIS & Web Mapping'],...VIEWS.filter(v=>v.cat).map(v=>[v.cat,v.name])].map(([c,n])=>`<option value="${c}" ${c===a.cat?'selected':''}>${n}</option>`).join('')}</select>
   <label for="ft">Integration</label><select id="ft"><option value="embed" ${a.type==='embed'?'selected':''}>Embedded frame (platform allows embedding)</option><option value="external" ${a.type==='external'?'selected':''}>Launch in new tab</option></select>
   <label for="fa">Sign-in required</label><input id="fa" value="${esc(a.auth)}" placeholder="e.g. ArcGIS, Microsoft account, none">
   <label for="fs">Status</label><select id="fs">${Object.entries(STATUS).map(([k,[t]])=>`<option value="${k}" ${k===a.status?'selected':''}>${t}</option>`).join('')}</select>
@@ -28,7 +28,7 @@ function editApp(id){
 }
 
 function route(){
-  const id=(location.hash.slice(1)||'overview');const v=VIEWS.find(x=>x.id===id)||VIEWS[0];
+  let id=(location.hash.slice(1)||'overview');if(id==='gis')id='webmap';const v=VIEWS.find(x=>x.id===id)||VIEWS[0];
   renderNav(v.id);
   $('crumb').innerHTML=`Portal / <b>${v.name}</b>`;
   const R={overview,registry,bi:biView,api:apiView,ai:aiView,assets:explorerView,health:hiView,spatial:spatialView,about:aboutView,planner:plannerView,report:reportView};
@@ -50,7 +50,7 @@ document.addEventListener('click',e=>{
   else if(t.dataset.edit!==undefined){editApp(t.dataset.edit)}
   else if(t.dataset.full){const el=$(t.dataset.full);el.requestFullscreen?.().catch(()=>{})}
   else if(t.dataset.delapi!==undefined){apis.splice(+t.dataset.delapi,1);store.set('portal.apis',apis);route()}
-  else if(t.dataset.open){const a=apps.find(x=>x.id===t.dataset.open);const v=VIEWS.find(x=>x.cat===a.cat);if(v)store.set('portal.sel2.'+v.id,a.id);log('Opened '+a.name)}
+  else if(t.dataset.open){const a=apps.find(x=>x.id===t.dataset.open);const v=viewFor(a);if(v&&v.cat)store.set('portal.sel2.'+v.id,a.id);log('Opened '+a.name)}
   else if(t.id==='resetApps'){apps=JSON.parse(JSON.stringify(DEFAULT_APPS));saveApps();route()}
   else if(t.dataset.goto!==undefined){if(!t.dataset.goto)return;SELG=t.dataset.goto;PENDZ=SELG;if(location.hash==='#overview')route();else location.hash='overview'}
   else if(t.dataset.ex){exAction(t.dataset.ex,t)}
@@ -62,11 +62,11 @@ document.addEventListener('submit',e=>{
 // search
 const q=$('q'),res=$('res');let hits=[],hi=0;
 function search(){const s=q.value.trim().toLowerCase();if(!s){res.style.display='none';return}
-  const base=[...VIEWS.map(v=>({n:v.name,k:'Workspace',h:'#'+v.id,i:v.icon})),...apps.map(a=>({n:a.name,k:STATUS[a.status][0],h:'#'+(VIEWS.find(v=>v.cat===a.cat)?.id||'registry'),i:a.icon,app:a}))].filter(x=>(x.n+' '+(x.app?.desc||'')).toLowerCase().includes(s)).slice(0,5);
+  const base=[...VIEWS.map(v=>({n:v.name,k:'Workspace',h:'#'+v.id,i:v.icon})),...apps.map(a=>({n:a.name,k:STATUS[a.status][0],h:'#'+(viewFor(a)?.id||'registry'),i:a.icon,app:a}))].filter(x=>(x.n+' '+(x.app?.desc||'')).toLowerCase().includes(s)).slice(0,5);
   const txh=DATA&&s.length>=2?DATA.tx.filter(t=>t.gid&&[t.nedc,'zone2_'+t.nedc,t.fac,t.dist,t.manu].some(v=>String(v||'').toLowerCase().includes(s))).sort((a,b)=>{const x=String(a.nedc).toLowerCase().startsWith(s.replace('zone2_','')),y=String(b.nedc).toLowerCase().startsWith(s.replace('zone2_',''));return y-x||(DATA.latest[b.gid]?.RISK_SCORE??-1)-(DATA.latest[a.gid]?.RISK_SCORE??-1)}).slice(0,6).map(t=>{const i=DATA.latest[t.gid];return {n:`${t.fac||'Transformer'} ${t.nedc?'· ZONE2_'+t.nedc:''}`,k:`${t.dist||''}${i?' · Risk '+i.RISK_SCORE:' · Not inspected'}`,h:'#overview',i:'map',tx:t.gid}}):[];
   hits=[...base,...txh];hi=0;
   res.innerHTML=hits.map((x,i)=>`<a href="${x.h}" class="${i===hi?'sel':''}" data-i="${i}">${ic(x.i)}<span>${esc(x.n)}</span><small class="note" style="margin-left:auto">${esc(x.k)}</small></a>`).join('')||'<div style="padding:12px" class="note">No matches</div>';res.style.display='block'}
-const pick=x=>{if(!x)return;if(x.tx){SELG=x.tx;PENDZ=x.tx;q.value='';res.style.display='none';if(location.hash==='#overview')route();else location.hash='overview';return}if(x.app){const v=VIEWS.find(v=>v.cat===x.app.cat);if(v)store.set('portal.sel2.'+v.id,x.app.id)}location.hash=x.h;q.value='';res.style.display='none';route()};
+const pick=x=>{if(!x)return;if(x.tx){SELG=x.tx;PENDZ=x.tx;q.value='';res.style.display='none';if(location.hash==='#overview')route();else location.hash='overview';return}if(x.app){const v=viewFor(x.app);if(v&&v.cat)store.set('portal.sel2.'+v.id,x.app.id)}location.hash=x.h;q.value='';res.style.display='none';route()};
 q.addEventListener('input',search);q.addEventListener('focus',()=>{if(!DATA)loadData().then(()=>{if(q.value.trim())search()})});
 q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==="ArrowDown"?1:-1)+hits.length)%hits.length;[...res.children].forEach((c,i)=>c.classList.toggle('sel',i===hi))}if(e.key==='Enter'){e.preventDefault();pick(hits[hi])}if(e.key==='Escape'){res.style.display='none'}});
 res.addEventListener('click',e=>{const a=e.target.closest('[data-i]');if(a){e.preventDefault();pick(hits[+a.dataset.i])}});

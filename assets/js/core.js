@@ -57,7 +57,11 @@ const PREVIEW=/claude|anthropic/.test(location.hostname)||location.protocol==='b
 
 const VIEWS=[
  {id:'overview',name:'Overview',icon:'home',grp:'Portal'},
- {id:'gis',name:'GIS & Web Mapping',icon:'map',grp:'Workspaces',cat:'gis'},
+ {id:'webmap',name:'Web Map',icon:'map',grp:'GIS & Web Mapping',app:'webmap'},
+ {id:'exb',name:'Experience Builder',icon:'grid',grp:'GIS & Web Mapping',app:'exb'},
+ {id:'agoldash',name:'ArcGIS Dashboard',icon:'chart',grp:'GIS & Web Mapping',app:'agoldash'},
+ {id:'survey',name:'Survey123 Form',icon:'form',grp:'GIS & Web Mapping',app:'survey'},
+ {id:'storymap',name:'StoryMap',icon:'story',grp:'GIS & Web Mapping',app:'storymap'},
  {id:'bi',name:'Power BI Center',icon:'chart',grp:'Workspaces',cat:'bi'},
  {id:'api',name:'API Center',icon:'api',grp:'Workspaces',cat:'api'},
  {id:'ai',name:'AI Agent',icon:'bot',grp:'Workspaces',cat:'ai'},
@@ -71,6 +75,7 @@ const VIEWS=[
 ];
 const $=id=>document.getElementById(id);
 const rank=a=>{const i=DEFAULT_APPS.findIndex(d=>d.id===a.id);return i<0?999:i};
+const viewFor=a=>VIEWS.find(v=>v.app===a.id)||VIEWS.find(v=>v.cat===a.cat);
 const appsIn=cat=>apps.filter(a=>a.cat===cat).sort((a,b)=>rank(a)-rank(b));
 const worst=list=>{const order=['error','auth','none','unverified','external','verified'];return list.map(a=>a.status).sort((a,b)=>order.indexOf(a)-order.indexOf(b))[0]||'none'};
 const ago=ms=>{const s=(Date.now()-ms)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'};

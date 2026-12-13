@@ -31,7 +31,7 @@ function overview(){
     <div class="card kpi"><div class="v">${missing}</div><div class="l">Not configured</div></div>
   </div>
   <div class="grid two" style="margin-top:16px">
-    <div class="card"><h3>Quick access</h3><div class="grid tiles">${apps.map(a=>{const v=VIEWS.find(x=>x.cat===a.cat);return `<a class="card tile" href="#${v?v.id:'registry'}" data-open="${a.id}"><div class="top"><div class="ico">${ic(a.icon)}</div><b style="font-size:14px">${esc(a.name)}</b></div><p>${esc(a.desc)}</p>${pill(a.status)}</a>`}).join('')}</div></div>
+    <div class="card"><h3>Quick access</h3><div class="grid tiles">${apps.map(a=>{const v=viewFor(a);return `<a class="card tile" href="#${v?v.id:'registry'}" data-open="${a.id}"><div class="top"><div class="ico">${ic(a.icon)}</div><b style="font-size:14px">${esc(a.name)}</b></div><p>${esc(a.desc)}</p>${pill(a.status)}</a>`}).join('')}</div></div>
     <div class="grid" style="align-content:start">
       <div class="card"><h3>Notifications</h3>${alerts.map(([t,s])=>`<div class="row"><span class="dot" style="background:${STATUS[s][1]}"></span>${esc(t)}</div>`).join('')||'<div class="note">Everything is configured.</div>'}</div>
       <div class="card"><h3>Recent activity</h3>${activity.length?activity.map(x=>`<div class="row">${esc(x.t)}<small>${ago(x.at)}</small></div>`).join(''):'<div class="note">Activity in this browser appears here as you open workspaces.</div>'}</div>
