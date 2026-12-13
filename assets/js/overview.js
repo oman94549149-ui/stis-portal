@@ -4,8 +4,8 @@ function introHero(){
   const D=DATA,n=D?D.tx.length:null,ins=D?Object.keys(D.latest).length:null,crit=D?Object.values(D.latest).filter(i=>(i.RISK_SCORE??0)>75).length:null;
   const st=(v,l)=>`<div><b>${v??'—'}</b><span>${l}</span></div>`;
   return `<section class="ihero">
-   <div class="hlogos"><img src="assets/img/squ-logo.webp" alt="Sultan Qaboos University" class="hsq" onerror="this.outerHTML='<span class=&quot;hsqt&quot;>Sultan Qaboos University</span>'"><span class="hsep"></span><img src="assets/img/stis-logo.webp" alt="STIS" class="hst"></div>
-   <div class="hk">GIS Web Project · GEOG4792 · Department of Geography</div>
+   <div class="hlogos"><div class="squ"><img src="assets/img/squ-emblem.webp" alt="Sultan Qaboos University emblem"><div><b>Sultan Qaboos University</b><span>College of Arts and Social Sciences</span></div></div><span class="hsep"></span><img src="assets/img/stis-logo.webp" alt="STIS" class="hst"></div>
+   <div class="hk">GIS Web course · GEOG4792 · Department of Geography</div>
    <h1 class="ht">Smart Transformer Inspection System</h1>
    <p class="hl">A GIS solution that turns paper-based transformer inspections into a live, map-based workflow: from the field form to the Health Index, the risk map, the automatic report and the decision dashboard.</p>
    <div class="hp"><div><span>Presented by</span><b>Al-Moatez Abdullah Alazri</b><b>Almoatasem Saif Aldafaie</b></div><div><span>Supervisor</span><b>Dr. Ayman Al-Bimani</b></div><div><span>In collaboration with</span><b>Nama Electricity Distribution Company (NEDC)</b></div></div>
