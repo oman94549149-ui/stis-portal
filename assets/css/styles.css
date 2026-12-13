@@ -137,3 +137,4 @@ details.card summary{list-style:none}details.card summary::-webkit-details-marke
 @keyframes mkdot{0%{left:0;opacity:1}100%{left:calc(100% - 13px);opacity:1}}
 .mklog{margin-top:12px}
 @media (prefers-reduced-motion:reduce){.mkl.flow b{animation:none;opacity:0}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.chip{height:32px;font-size:13px;border-color:var(--acc)}
