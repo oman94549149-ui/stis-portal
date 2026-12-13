@@ -57,7 +57,7 @@ function spatialView(){
 let SAV=null;
 function initSpatialMap(){
   const el=$('samap');if(!el||PREVIEW)return;const D=DATA,R=saRun(D);
-  loadSDK().then(()=>window.require(['esri/Map','esri/views/MapView','esri/Graphic','esri/layers/GraphicsLayer','esri/layers/TileLayer','esri/Basemap','esri/geometry/Circle','esri/widgets/Home'],(Map,MapView,Graphic,GraphicsLayer,TileLayer,Basemap,Circle,Home)=>{
+  loadSDK().then(()=>window.require(['esri/Map','esri/views/MapView','esri/Graphic','esri/layers/GraphicsLayer','esri/layers/TileLayer','esri/Basemap','esri/geometry/Circle','esri/widgets/Home'],(EMap,MapView,Graphic,GraphicsLayer,TileLayer,Basemap,Circle,Home)=>{
     if(!$('samap'))return;
     const dark=(document.documentElement.dataset.theme||'dark')==='dark',g=new GraphicsLayer(),inS=new Map(R.inside);
     R.src.forEach(s=>g.add(new Graphic({geometry:new Circle({center:{type:'point',longitude:s.x,latitude:s.y},radius:SA.r,radiusUnit:'meters',geodesic:true,numberOfPoints:72}),symbol:{type:'simple-fill',color:[229,72,77,0.14],outline:{color:'#e5484d',width:1.5,style:'dash'}}})));
@@ -65,7 +65,7 @@ function initSpatialMap(){
       g.add(new Graphic({geometry:{type:'point',longitude:t.x,latitude:t.y},symbol:{type:'simple-marker',color:c,size:o?9:6,outline:{color:'#0b1424',width:o?1.2:.6}},popupTemplate:{title:`${t.fac||'Transformer'} ${t.nedc?'· ZONE2_'+t.nedc:''}`,content:`${t.dist||''}${i?` · Risk ${i.RISK_SCORE}`:' · Not inspected'}${o?`<br>${fmtM(o.d)} from ${o.s.fac} ZONE2_${o.s.nedc}`:''}`}}))});
     R.src.forEach(s=>g.add(new Graphic({geometry:{type:'point',longitude:s.x,latitude:s.y},symbol:{type:'simple-marker',color:'#e5484d',size:14,outline:{color:'#0b1424',width:2}},popupTemplate:{title:`${s.fac} · ZONE2_${s.nedc}`,content:`Risk ${D.latest[s.gid].RISK_SCORE} · ${s.n.length} transformers within ${fmtM(SA.r)}, ${s.n.filter(([t])=>!D.latest[t.gid]).length} never inspected`}})));
     saDistricts(D).filter(d=>d.rc).forEach(d=>g.add(new Graphic({geometry:{type:'point',longitude:d.rc.x,latitude:d.rc.y},symbol:{type:'simple-marker',style:'diamond',color:'#a78bfa',size:15,outline:{color:'#0b1424',width:1.5}},popupTemplate:{title:`${d.n} · risk-weighted centre`,content:`Average Risk ${d.avg?.toFixed(1)} · ${fmtM(d.shift)} from the district centre`}})));
-    const view=new MapView({container:'samap',map:new Map({basemap:darkBasemap(TileLayer,Basemap,dark),layers:[g]}),center:[57.72,23.13],zoom:10,constraints:{snapToZoom:false}});
+    const view=new MapView({container:'samap',map:new EMap({basemap:darkBasemap(TileLayer,Basemap,dark),layers:[g]}),center:[57.72,23.13],zoom:10,constraints:{snapToZoom:false}});
     view.ui.add(new Home({view}),'top-left');
     view.when(()=>view.goTo(R.src.length?g.graphics.toArray().slice(0,R.src.length):g.graphics.toArray(),{animate:false}).catch(()=>{}));SAV=view;
   })).catch(()=>{el.outerHTML=saSVG(D,R)});
