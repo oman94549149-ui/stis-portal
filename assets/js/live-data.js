@@ -66,7 +66,7 @@ function detail(D){
 function liveBlock(){
   if(!DATA){loadData();return `<div class="card" style="margin-bottom:16px"><span class="note">Loading transformer data from ArcGIS Online…</span></div>`}
   const D=DATA,L=Object.values(D.latest),n=D.total||D.tx.length,avg=k=>{const v=D.ins.map(i=>i[k]).filter(x=>x!=null);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'—'};
-  const inspected=Object.keys(D.latest).length,crit=L.filter(i=>(i.RISK_SCORE??0)>75).length,shut=L.filter(i=>i.SHUTDOWN_==='Immediate').length;
+  const inspected=Object.keys(D.latest).length,crit=L.filter(i=>(i.RISK_SCORE??0)>75).length,shut=L.filter(i=>i.SHUTDOWN_==='Immediate').length,urg=L.filter(i=>(i.RISK_SCORE??0)>75||i.SHUTDOWN_==='Immediate').sort((a,b)=>(b.RISK_SCORE??0)-(a.RISK_SCORE??0));
   if(!SELG){const top=[...L].sort((a,b)=>(b.RISK_SCORE||0)-(a.RISK_SCORE||0))[0];SELG=top?.TX_GUID}
   const bandRows=BANDS.map(b=>[b[0]+` (${b[1]===0?0:b[1]+1}–${b[2]>100?100:b[2]})`,L.filter(i=>band(i.RISK_SCORE)===b).length,b[3]]);
   const cond=['Excellent','Good','Fair','Poor','Critical'].map(c=>[c,L.filter(i=>i.OVERALL===c).length,CC[c]]);
@@ -75,7 +75,7 @@ function liveBlock(){
   const distRows=Object.entries(D.dc).sort((a,b)=>b[1]-a[1]).map(([d,c])=>[d,c,'var(--acc)']);
   const top=[...L].sort((a,b)=>(b.RISK_SCORE||0)-(a.RISK_SCORE||0)).slice(0,8);
   return `<div class="src">${D.live?`<span class="dot" style="background:var(--ok)"></span>Live · ArcGIS Online · refreshed ${fmtT(D.at)}`:`<span class="dot" style="background:var(--warn)"></span>Snapshot of ${fmtT(D.at)} · ${PREVIEW?'this preview cannot reach ArcGIS; the downloaded portal loads live data':'ArcGIS Online could not be reached, showing the last snapshot'}`}<button class="btn" id="refresh" style="height:34px;margin-left:auto">Refresh data</button></div>
-  ${shut?`<div class="alert"><b>${shut} transformer${shut>1?'s need':' needs'} an immediate shutdown</b><span>${L.filter(i=>i.SHUTDOWN_==='Immediate').map(i=>esc(i.tx.fac+(i.tx.nedc?' ZONE2_'+i.tx.nedc:''))).join(' · ')}${(()=>{const o=L.filter(i=>(i.RISK_SCORE??0)>75&&i.SHUTDOWN_!=='Immediate');return o.length?`<small class="alnote">Shutdown is the inspector's decision in Survey123, separate from the Risk Score. Also Critical by risk but shutdown ${o.map(i=>`"${esc(i.SHUTDOWN_||'not set')}": ${esc(i.tx.fac+(i.tx.nedc?' ZONE2_'+i.tx.nedc:''))} (Risk ${i.RISK_SCORE})`).join(', ')}.</small>`:''})()}</span><a class="btn" href="#planner">Plan visits</a><a class="btn" href="#report">Executive report</a></div>`:''}
+  ${urg.length?`<div class="alert"><b>${urg.length} critical transformer${urg.length>1?'s need':' needs'} urgent action</b><span>${urg.map(i=>`${esc(i.tx.fac+(i.tx.nedc?' ZONE2_'+i.tx.nedc:''))} <small class="alnote" style="display:inline">(${i.SHUTDOWN_==='Immediate'?'immediate shutdown':esc(i.ACTION_REQ||'action required')})</small>`).join(' · ')}</span><a class="btn" href="#planner">Plan visits</a><a class="btn" href="#report">Executive report</a></div>`:''}
   <div class="grid k6">
    <div class="card kpi"><div class="v">${n}</div><div class="l">Transformers</div></div>
    <div class="card kpi"><div class="v">${D.ins.length}</div><div class="l">Inspections · ${inspected} assets</div></div>
