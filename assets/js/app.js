@@ -31,7 +31,7 @@ function route(){
   const id=(location.hash.slice(1)||'overview');const v=VIEWS.find(x=>x.id===id)||VIEWS[0];
   renderNav(v.id);
   $('crumb').innerHTML=`Portal / <b>${v.name}</b>`;
-  const R={overview,registry,bi:biView,api:apiView,ai:aiView,assets:explorerView,planner:plannerView,report:reportView};
+  const R={overview,registry,bi:biView,api:apiView,ai:aiView,assets:explorerView,health:hiView,planner:plannerView,report:reportView};
   $('view').innerHTML=R[v.id]?R[v.id]():workspace(v);
   PV=null;if(v.id==='planner')initPlanMap();
   if($('wmap'))initWebMap();

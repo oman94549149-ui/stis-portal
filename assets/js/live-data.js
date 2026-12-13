@@ -16,7 +16,7 @@ async function loadData(force){
   if(LOADING)return;LOADING=true;
   try{
     if(PREVIEW&&!force)throw new Error('preview');
-    const [t,i]=await Promise.all([fsq(1,'FACILITYID,NEDC_ID,MANUFACTUR,DISTRICT,GOVERNORAT,RATEDKVA,ASSET_AGE,GlobalID_1',true),fsq(2,'TX_GUID,INSP_DATE,INSPECTOR,INSP_TYPE,OVERALL,OIL_LEAK,OIL_LEVEL,CORROSION,BUSHING,CABLE_COND,HEAT_SIGN,ACTION_REQ,PRIORITY,HEALTH_IDX,RISK_SCORE,SHUTDOWN_',false)]);
+    const [t,i]=await Promise.all([fsq(1,'FACILITYID,NEDC_ID,MANUFACTUR,DISTRICT,GOVERNORAT,RATEDKVA,ASSET_AGE,GlobalID_1',true),fsq(2,'TX_GUID,INSP_DATE,INSPECTOR,INSP_TYPE,OVERALL,OP_STATUS,OIL_LEAK,OIL_LEVEL,CORROSION,BUSHING,CABLE_COND,EARTHING,HEAT_SIGN,FOUNDATION,FENCE_COND,WARNING_SIGN,WATER_EVID,DRAINAGE,ACTION_REQ,PRIORITY,HEALTH_IDX,RISK_SCORE,SHUTDOWN_',false)]);
     const tx=t.filter(f=>f.geometry).map(f=>({x:f.geometry.x,y:f.geometry.y,fac:(f.attributes.FACILITYID||'').trim(),nedc:(f.attributes.NEDC_ID||'').trim().replace(/^ZONE2_/i,''),manu:f.attributes.MANUFACTUR||'',dist:f.attributes.DISTRICT||'',gov:f.attributes.GOVERNORAT||'',kva:f.attributes.RATEDKVA,age:f.attributes.ASSET_AGE,gid:f.attributes.GlobalID_1}));
     DATA=shape(tx,i.map(f=>f.attributes),true,Date.now());
   }catch(e){
@@ -60,6 +60,7 @@ function detail(D){
    <div class="hr"><div><b style="color:#5bbf7a">${i.HEALTH_IDX??'—'}</b><span>Health Index</span></div><div><b style="color:${bd[3]}">${i.RISK_SCORE??'—'}</b><span>Risk · ${bd[0]}</span></div></div></div>
    <div class="fg">${f.map(([l,v,c])=>`<div><span>${l}</span>${tag(v,c||'var(--mute)')}</div>`).join('')}</div>
    ${D.live?`<div style="margin:4px 0 10px"><button class="btn pri" data-inspect="${esc(SELG)}">Start inspection</button> <span class="note">Opens Survey123 within ${GEOFENCE_M} m of the transformer</span></div>`:''}
+   ${(()=>{const h=D.ins.filter(x=>x.TX_GUID===SELG);return `<div class="note" style="margin:6px 0">Inspection history (1:M) · ${h.length} record${h.length===1?'':'s'}: ${h.map(x=>`${fmtD(x.INSP_DATE)} HI ${x.HEALTH_IDX??'—'}`).join(' → ')} · <a href="#health" data-hiopen="${esc(String(i.INSP_DATE)+i.TX_GUID)}">Explain this Health Index</a></div>`})()}
    <div class="row" style="border:0"><b>${esc(i.ACTION_REQ||'—')}</b>${tag(i.PRIORITY,PC[i.PRIORITY]||'var(--mute)')}<small>${esc(i.INSP_TYPE)} · ${esc(i.INSPECTOR)} · ${fmtD(i.INSP_DATE)}</small></div>`;
 }
 function liveBlock(){

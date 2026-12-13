@@ -20,6 +20,7 @@ Developed as part of the GIS Web course, Department of Geography, Sultan Qaboos 
 | **Transformer Explorer** | Every transformer with its latest inspection. Search by NEDC ID, filter by district, manufacturer or status (inspected, not inspected, risk above 50, critical, immediate shutdown), sort, page through, and export to CSV for Excel. Select a row to show the transformer on the map. |
 | **Inspection Planner** | Chooses the transformers above a minimum Risk Score and puts them in the shortest visiting order from a starting district (nearest neighbour plus 2-opt). Shows the route on an ArcGIS map with the distance of each leg. Opens the route in Google Maps and can copy the visit list. |
 | **Executive Report** | A report with key figures, recommendations generated from the data, transformers requiring action, inspection coverage by district, risk bands and average risk by manufacturer. |
+| **Health Index Calculator** | The exact HEALTH_IDX formula from the Survey123 form (13 fields, 100 points). Change any answer or load a real inspection to see the Health Index, Risk Score, StoryMap band and web map category, the points per field and where points are lost. A formula audit recalculates every inspection and flags records whose stored Health Index no longer matches their answers. |
 | **Location check** | **Start inspection** (detail card) and **Inspect** (Explorer) read the device GPS. They open the Survey123 form only within 30 m of the transformer, with GPS accuracy of 25 m or better. See [docs/survey123-location-check.md](docs/survey123-location-check.md) for the matching rule inside the form. |
 | **Application Registry** | Add, edit or remove applications without touching the code. |
 | **Everywhere** | Global search (Ctrl + K), dark and light modes, full-screen workspaces, phone layout. |
@@ -57,6 +58,7 @@ stis-portal/
 │       ├── bi.js              Power BI Center (executive overview on live data)
 │       ├── apicenter.js       API Center: health checks, query console, endpoints
 │       ├── explorer.js        Transformer Explorer and CSV export
+│       ├── healthindex.js     Health Index Calculator and formula audit (Survey123 formula)
 │       ├── planner.js         Inspection Planner (route ordering, Google Maps link)
 │       ├── report.js          Executive Report
 │       ├── geofence.js        Location check before opening Survey123
