@@ -73,7 +73,18 @@ res.addEventListener('click',e=>{const a=e.target.closest('[data-i]');if(a){e.pr
 document.addEventListener('keydown',e=>{const g=e.target.closest?.('[data-g]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectTX(g.dataset.g,true)}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();q.focus()}});
 document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.style.display='none'});
-$('menuBtn').onclick=()=>$('side').classList.toggle('open');
+// Mobile navigation drawer: closes after a choice, on the backdrop, the close button, Escape or a swipe to the left.
+const mob=()=>matchMedia('(max-width:760px)').matches;
+function sideOpen(on){$('side').classList.toggle('open',on);$('scrim').classList.toggle('on',on);document.documentElement.classList.toggle('lock',on&&mob());$('menuBtn').setAttribute('aria-expanded',on)}
+$('menuBtn').onclick=()=>sideOpen(!$('side').classList.contains('open'));
+$('sideClose').onclick=()=>sideOpen(false);
+$('scrim').onclick=()=>sideOpen(false);
+$('nav').addEventListener('click',e=>{if(e.target.closest('a')&&mob())sideOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('side').classList.contains('open'))sideOpen(false)});
+{let x0=null,y0=null;const sd=$('side');
+ sd.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ sd.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(dx<-60&&Math.abs(dx)>Math.abs(dy)*1.5)sideOpen(false);x0=null},{passive:true})}
+addEventListener('resize',()=>{if(!mob())sideOpen(false)});
 $('themeBtn').onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark';store.set('portal.theme',r.dataset.theme)};
 document.documentElement.dataset.theme=store.get("portal.theme","dark");
 window.addEventListener('hashchange',route);

@@ -34,3 +34,15 @@ async function startInspection(gid){
   }catch(e){$('gfMsg').innerHTML=`<b style="color:var(--err)">${esc(e.message)}</b><div style="margin-top:12px"><button class="btn" data-inspect="${esc(gid)}">Try again</button></div>`}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-inspect]');if(b){e.preventDefault();e.stopPropagation();startInspection(b.dataset.inspect)}const c=e.target.closest('[data-gfclose]');if(c)$('gfDlg').close()},true);
+
+// The NEDC web map popup has its own "Start Transformer Inspection" link straight to Survey123.
+// Inside the portal that link goes through the same location check first.
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('a[href*="survey123.arcgis.com/share/637eb3dff56e498eb54ec2251a1b453f"]');
+  if(!a||!a.closest('.esri-popup,.esri-features,.esri-feature,#amap,#wmap,#samap,#pmap'))return;
+  e.preventDefault();e.stopPropagation();
+  let g='';try{g=new URL(a.href).searchParams.get('field:TX_GUID')||''}catch(_){}
+  g=g.replace(/[{}]/g,'').toLowerCase();
+  const D=await ensureData();const t=D&&D.tx.find(x=>String(x.gid||'').replace(/[{}]/g,'').toLowerCase()===g);
+  if(t)startInspection(t.gid);else gfModal('<h3 style="margin:0 0 8px">Start inspection</h3><p class="note">This transformer could not be matched to the portal data, so the location check cannot run. Refresh the data and try again.</p>');
+},true);

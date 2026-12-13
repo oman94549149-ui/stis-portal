@@ -184,3 +184,15 @@ details.card summary{list-style:none}details.card summary::-webkit-details-marke
 
 .hvid{margin-top:16px}.hvid video{display:block;width:100%;max-height:72vh;border-radius:10px;background:#000;aspect-ratio:16/9}
 .alnote{display:block;margin-top:4px;font-size:12px;color:var(--mute);font-weight:400}
+
+.sclose{display:none}.scrim{display:none}
+@media(max-width:760px){
+ aside{width:min(300px,86vw);box-shadow:none}aside.open{box-shadow:0 0 40px rgba(0,0,0,.5)}
+ .sclose{display:grid;position:absolute;top:10px;right:10px;z-index:2;background:var(--panel)}
+ .brand{padding-right:56px}
+ .scrim{display:block;position:fixed;inset:0;z-index:19;background:rgba(5,8,15,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+ .scrim.on{opacity:1;pointer-events:auto}
+ nav{overscroll-behavior:contain}
+ nav a{min-height:48px;font-size:15px;padding:11px 12px}
+ html.lock,html.lock body{overflow:hidden}
+}
