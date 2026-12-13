@@ -24,6 +24,7 @@ Developed as part of the GIS Web course, Department of Geography, Sultan Qaboos 
 | **Spatial Analysis** | Geodesic buffer analysis around Critical, High or shutdown transformers: transformers inside each buffer, the never-inspected ones to inspect next (nearest first), overlapping risk zones, and district statistics with risk-weighted centres. |
 | **Global search** | The header search also finds transformers by NEDC ID, name, district or manufacturer and opens them on the map. |
 | **Report template to PDF** | API Center explains step 3 of the Make.com scenario: the Survey123 report template with its placeholders, a slider comparing it with a generated PDF, and a table showing how each placeholder is filled from a chosen inspection. |
+| **Project introduction** | The Overview opens with the project introduction: university, course, students, supervisor, NEDC partnership, live headline numbers, the challenge, solution and value, and how the system works, before the operations overview. |
 | **Location check** | **Start inspection** (detail card) and **Inspect** (Explorer) read the device GPS. They open the Survey123 form only within 30 m of the transformer, with GPS accuracy of 25 m or better. See [docs/survey123-location-check.md](docs/survey123-location-check.md) for the matching rule inside the form. |
 | **Application Registry** | Add, edit or remove applications without touching the code. |
 | **Everywhere** | Global search (Ctrl + K), dark and light modes, full-screen workspaces, phone layout. |
