@@ -15,8 +15,9 @@ def inline_js(m):
     return f"<script>\n{src}</script>"
 
 html = re.sub(r'<script src="(assets/js/[^"?]+)(?:\?v=\d+)?"></script>', inline_js, html)
-logo = base64.b64encode((root / "assets/img/stis-logo.webp").read_bytes()).decode()
-html = html.replace("assets/img/stis-logo.webp", f"data:image/webp;base64,{logo}")
+for img in sorted((root / "assets/img").glob("*.webp")):
+    b64 = base64.b64encode(img.read_bytes()).decode()
+    html = html.replace(f"assets/img/{img.name}", f"data:image/webp;base64,{b64}")
 out = root / "dist" / "stis-portal.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding="utf-8")

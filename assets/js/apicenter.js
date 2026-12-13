@@ -38,6 +38,7 @@ function apiView(){
    <div class="card"><h3>Data source</h3><p class="note" style="word-break:break-all;margin:0">${esc(FS)}</p><p class="note">Layer 1: TX (transformers) · Table 2: Inspections · related by GlobalID_1 = TX_GUID</p></div>
   </div>
   <div style="margin-top:16px">${makeFlow()}</div>
+  <div style="margin-top:16px">${reportFlow()}</div>
   <div class="card f" style="margin-top:16px"><h3>Query console · ArcGIS REST</h3>
    <div class="exf"><div><label for="qL">Layer</label><select id="qL">${L.map(([v,l])=>`<option value="${v}" ${v===QC.layer?'selected':''}>${l}</option>`).join('')}</select></div>
    <div style="grid-column:span 2"><label for="qW">Where</label><input id="qW" value="${esc(QC.where)}" placeholder="1=1"></div>
@@ -57,6 +58,31 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-api],[data
   if(b.dataset.qp){$('qW').value=b.dataset.qp;$('qL').value=b.dataset.ql;$('qF').value='*';QC={layer:b.dataset.ql,where:b.dataset.qp,fields:'*',n:+$('qN').value};runQuery()}
   if(b.dataset.apitest!==undefined)testEndpoint(+b.dataset.apitest,b);
 });
+
+// Step 3 of the scenario: the Survey123 Feature Report template (.docx with ${FIELD} placeholders) becomes a filled PDF.
+const RP_FIELDS=[['Inspection date','${INSP_DATE | format:"DD/MM/YYYY"}',i=>fmtD(i.INSP_DATE)],['Inspector','${INSPECTOR}',i=>i.INSPECTOR],['Inspection type','${INSP_TYPE}',i=>i.INSP_TYPE],['Operating status','${OP_STATUS}',i=>i.OP_STATUS],['Overall condition','${OVERALL}',i=>i.OVERALL],['Oil leakage','${OIL_LEAK}',i=>i.OIL_LEAK],['Oil level','${OIL_LEVEL}',i=>i.OIL_LEVEL],['Corrosion','${CORROSION}',i=>i.CORROSION],['Bushing','${BUSHING}',i=>i.BUSHING],['Cable','${CABLE_COND}',i=>i.CABLE_COND],['Earthing','${EARTHING}',i=>i.EARTHING],['Heat signs','${HEAT_SIGN}',i=>i.HEAT_SIGN],['Foundation','${FOUNDATION}',i=>i.FOUNDATION],['Warning sign','${WARNING_SIGN}',i=>i.WARNING_SIGN],['Drainage','${DRAINAGE}',i=>i.DRAINAGE],['Priority','${PRIORITY}',i=>i.PRIORITY],['Required action','${ACTION_REQ}',i=>i.ACTION_REQ],['Shutdown','${SHUTDOWN_}',i=>i.SHUTDOWN_],['Health Index','${HEALTH_IDX | round:0} / 100',i=>i.HEALTH_IDX!=null?Math.round(i.HEALTH_IDX)+' / 100':null],['Risk Score','${RISK_SCORE | round:0} / 100',i=>i.RISK_SCORE!=null?Math.round(i.RISK_SCORE)+' / 100':null],['Photos','${#attachments} … ${/}',()=>'All photo attachments, inserted automatically']];
+let RPI=null,RPV=0;
+function reportFlow(){
+  if(!DATA)ensureData().then(()=>{const c=$('rpCard');if(c)c.outerHTML=reportFlow()});
+  const ins=DATA?DATA.ins:[];if(!RPI&&ins[0])RPI=String(ins[0].INSP_DATE)+ins[0].TX_GUID;
+  const i=ins.find(x=>String(x.INSP_DATE)+x.TX_GUID===RPI);
+  return `<div class="card" id="rpCard"><div class="wshead" style="margin:0 0 10px"><div><h3 style="margin:0">Step 3 · From report template to PDF</h3><div class="note">Survey123 feature report used by the "Create report" module</div></div></div>
+  <div class="rpsteps">
+   <div><span class="num">1</span><div><b>Template</b><p class="note">A Word file designed once with the NEDC layout. Each value is a placeholder such as <code>\${OIL_LEAK}</code> or <code>\${HEALTH_IDX | round:0}</code>, and photos use <code>\${#attachments}</code>.</p></div></div>
+   <div><span class="num">2</span><div><b>Fill</b><p class="note">When a survey is submitted, Make.com sends the record to Survey123. Survey123 reads the template and replaces every placeholder with that inspection's answers, formatted and rounded.</p></div></div>
+   <div><span class="num">3</span><div><b>PDF</b><p class="note">The result is a three-page PDF: inspection details, condition assessment, safety and recommended action, and the inspection photos. Make.com downloads it and emails it.</p></div></div>
+  </div>
+  <div class="rpcmp" style="--p:${RPV}%"><img src="assets/img/report-template.webp" alt="Report template with placeholders"><div class="rpafter"><img src="assets/img/report-pdf.webp" alt="Generated PDF report for one inspection"></div><span class="rpl l">Template</span><span class="rpl r">Generated PDF</span><input type="range" min="0" max="100" value="${RPV}" id="rpSl" aria-label="Compare template and generated PDF"></div>
+  <div class="wshead" style="margin:10px 0 0;justify-content:center"><button class="btn" data-rp="0">Template</button><button class="btn" data-rp="50">Side by side</button><button class="btn" data-rp="100">Generated PDF</button></div>
+  <p class="note" style="margin:6px 0 0;text-align:center">Drag the slider to compare. The sample PDF is from one real inspection; the inspector's email is hidden.</p>
+  ${ins.length?`<div class="scroll" style="margin-top:14px"><div class="wshead" style="margin:0 0 8px"><h3 style="margin:0">How the placeholders are filled</h3><select id="rpIns" style="max-width:340px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:15px">${ins.map(x=>`<option value="${esc(String(x.INSP_DATE)+x.TX_GUID)}" ${String(x.INSP_DATE)+x.TX_GUID===RPI?'selected':''}>${esc(txLabel(x))} · ${fmtD(x.INSP_DATE)}</option>`).join('')}</select></div>
+   <table class="stack"><thead><tr><th>Report field</th><th>Placeholder in the template</th><th>Value in the PDF</th></tr></thead><tbody>${RP_FIELDS.map(([l,ph,f])=>{const v=i?f(i):null;return `<tr><td>${esc(l)}</td><td><code>${esc(ph)}</code></td><td>${v!=null&&v!==''?`<b>${esc(v)}</b>`:'<span class="note">blank</span>'}</td></tr>`}).join('')}</tbody></table></div>`:''}
+  </div>`;
+}
+function rpSet(v){RPV=v;const c=document.querySelector('.rpcmp');if(c){c.style.setProperty('--p',v+'%');const s=$('rpSl');if(s)s.value=v}}
+document.addEventListener('input',e=>{if(e.target.id==='rpSl')rpSet(+e.target.value)});
+document.addEventListener('change',e=>{if(e.target.id==='rpIns'){RPI=e.target.value;const c=$('rpCard');if(c)c.outerHTML=reportFlow()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(!b)return;const to=+b.dataset.rp,from=RPV,t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/500);rpSet(Math.round(from+(to-from)*(1-(1-k)**3)));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)});
 
 // Make.com scenario, drawn like the Make editor. "Run demo" animates one run using the latest real inspection.
 const MK_STEPS=[
@@ -80,7 +106,7 @@ async function mkRun(){
   for(let k=0;k<MK_STEPS.length;k++){
     if(!$('mklog'))break;
     if(k){$('mkl'+k).classList.add('flow');await wait(900)}
-    const m=$('mkm'+k);m.classList.add('act');await wait(700);m.classList.remove('act');m.classList.add('done');
+    const m=$('mkm'+k);m.classList.add('act');if(k===1&&document.querySelector('.rpcmp')){RPI=String(i.INSP_DATE)+i.TX_GUID;const c=$('rpCard');if(c){c.outerHTML=reportFlow();rpSet(0)}document.querySelector('[data-rp="100"]')?.click()}await wait(700);m.classList.remove('act');m.classList.add('done');
     log.insertAdjacentHTML('beforeend',`<div class="row"><span class="num" style="background:${MK_STEPS[k].col};color:#fff">${MK_STEPS[k].n}</span><div><b>${esc(MK_STEPS[k].app)} · ${esc(MK_STEPS[k].op)}</b><div class="note">${esc(MK_STEPS[k].out(i))}</div></div><small>${new Date().toLocaleTimeString('en-GB')}</small></div>`);
   }
   if($('mklog'))log.insertAdjacentHTML('beforeend','<p class="note" style="margin-top:8px">Demo complete. In the live scenario these four steps run automatically after every Survey123 submission.</p>');
