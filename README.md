@@ -58,6 +58,7 @@ stis-portal/
 │       ├── bi.js              Power BI Center (executive overview on live data)
 │       ├── apicenter.js       API Center: health checks, query console, endpoints
 │       ├── explorer.js        Transformer Explorer and CSV export
+│       ├── about.js           About Us page
 │       ├── healthindex.js     Health Index Calculator and formula audit (Survey123 formula)
 │       ├── planner.js         Inspection Planner (route ordering, Google Maps link)
 │       ├── report.js          Executive Report

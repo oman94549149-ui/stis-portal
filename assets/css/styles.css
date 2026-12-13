@@ -143,3 +143,7 @@ details.card summary{list-style:none}details.card summary::-webkit-details-marke
 .hires{display:flex;gap:24px;flex-wrap:wrap}.hires div{display:flex;flex-direction:column}.hires span{font-size:13px;color:var(--mute)}.hires b{font-size:52px;line-height:1.05}
 .hibands{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px}.hibands div{display:flex;flex-direction:column;gap:4px}
 @media(max-width:600px){.hig{grid-template-columns:minmax(0,1fr)}}
+
+.about{display:flex;gap:22px;align-items:flex-start}.about img{width:96px;height:96px;object-fit:contain;flex:none}.about p{font-size:15px;line-height:1.7;margin:0 0 10px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:800px){.about{flex-direction:column}.grid.three{grid-template-columns:minmax(0,1fr)}}

@@ -15,6 +15,7 @@ const ICONS={
  list:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
  route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/>',
  doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".8" fill="currentColor"/>',
  gauge:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.5"/>',
  full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'
 };
@@ -61,7 +62,8 @@ const VIEWS=[
  {id:'health',name:'Health Index Calculator',icon:'gauge',grp:'Operations'},
  {id:'planner',name:'Inspection Planner',icon:'route',grp:'Operations'},
  {id:'report',name:'Executive Report',icon:'doc',grp:'Operations'},
- {id:'registry',name:'Application Registry',icon:'grid',grp:'Administration'}
+ {id:'registry',name:'Application Registry',icon:'grid',grp:'Administration'},
+ {id:'about',name:'About Us',icon:'info',grp:'Administration'}
 ];
 const $=id=>document.getElementById(id);
 const rank=a=>{const i=DEFAULT_APPS.findIndex(d=>d.id===a.id);return i<0?999:i};
