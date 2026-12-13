@@ -196,3 +196,10 @@ details.card summary{list-style:none}details.card summary::-webkit-details-marke
  nav a{min-height:48px;font-size:15px;padding:11px 12px}
  html.lock,html.lock body{overflow:hidden}
 }
+
+.hstory{margin-top:16px;align-items:stretch}.hstory h2{font-size:clamp(20px,2.2vw,26px);line-height:1.2;margin:8px 0 14px}.hn{letter-spacing:.8px}
+.hq{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15.5px;line-height:1.5}.hq li::marker{color:var(--acc)}
+.vsteps{display:flex;flex-direction:column}.vs{display:flex;gap:12px;align-items:flex-start}.vs b{display:block;font-size:15px}.vs .note{font-size:13px;line-height:1.45}
+.vi{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}.va{color:var(--mute);margin:2px 0 2px 12px;font-size:14px;line-height:1}
+.heco{margin-top:16px}.heco h2{font-size:clamp(18px,2vw,22px);margin:8px 0 6px}.ecow{overflow-x:auto}.eco{display:block;width:100%;min-width:760px;height:auto}
+.eco text{fill:var(--ink);font:600 11.5px Inter,system-ui,sans-serif}
