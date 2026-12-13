@@ -97,6 +97,5 @@ function liveBlock(){
    <div class="card scroll"><h3>Highest-risk transformers</h3><table class="stack"><thead><tr><th>Transformer</th><th>District</th><th>Risk</th><th>Priority</th><th>Action required</th><th>Inspected</th></tr></thead><tbody>
     ${top.map(i=>`<tr data-g="${i.TX_GUID}" class="tr${SELG===i.TX_GUID?' on':''}"><td><b>${esc(i.tx.fac||'—')}</b><div class="note">${i.tx.nedc?'ZONE2_'+esc(i.tx.nedc):''}</div></td><td>${esc(i.tx.dist)}</td><td>${tag(i.RISK_SCORE,(band(i.RISK_SCORE)||BANDS[0])[3])}</td><td>${tag(i.PRIORITY,PC[i.PRIORITY]||'var(--mute)')}</td><td>${esc(i.ACTION_REQ)}</td><td>${fmtD(i.INSP_DATE)}</td></tr>`).join('')}</tbody></table></div>
    <div class="card"><h3>Transformers by district</h3>${bars(distRows,Math.max(...distRows.map(r=>r[1])))}<h3 style="margin-top:20px">Latest inspections</h3>${D.ins.slice(0,4).map(i=>`<div class="row"><b>${esc(i.tx.fac||'—')}</b>${tag(i.INSP_TYPE,'var(--acc)')}<small>${esc(i.INSPECTOR)} · ${fmtD(i.INSP_DATE)}</small></div>`).join('')}</div>
-  </div>
-  <h2 style="font-size:18px;margin:34px 0 14px">Connected platforms</h2>`;
+  </div>`;
 }

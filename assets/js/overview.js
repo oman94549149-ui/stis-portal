@@ -21,35 +21,60 @@ function ecoSVG(){
   s+=n(880,300,16,'pdf','r',['PDF Report'])+n(880,365,16,'mail','r',['Email'])+n(760,420,24,'exb','p',['Experience Builder']);
   return `<svg viewBox="-20 -10 1040 490" class="eco" role="img" aria-label="NEDC transformer inspection system workflow: data preparation, ArcGIS Online, web map, Survey123, field inspection and linked inspection records, feeding the GIS dashboard, Power BI, Make.com PDF reports and email, the AI assistant and Experience Builder">${s}</svg>`;
 }
-// Project introduction shown at the top of the Overview, before the live operations content.
+// Overview = the project StoryMap, in the same order, with live data and links to the full pages in the sidebar.
+const SNAV=[['s-challenge','The Challenge'],['s-vision','Our Vision'],['s-eco','One Connected Ecosystem'],['s-field','Smart Field Inspection'],['s-risk','Risk Score'],['s-map','Interactive Web Map'],['s-make','Automated Reporting'],['s-dash','Dashboards and Analysis'],['s-exb','Experience Builder'],['s-ai','AI Assistant'],['s-why','Why It Matters'],['s-status','Portal status']];
+function more(id){const v=VIEWS.find(x=>x.id===id);if(!v)return'';return `<a class="more" href="#${id}" title="Open the full page from the sidebar"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Open <b>${esc(v.name)}</b><span>→</span></a>`}
+const sec=(id,kick,title,body,link)=>`<section class="ssec" id="${id}"><div class="shd"><div>${kick?`<span class="hn">${kick}</span>`:''}<h2>${title}</h2></div>${link?more(link):''}</div>${body}</section>`;
+function storyEmbed(appId,h){const a=apps.find(x=>x.id===appId);if(!a)return'';
+  if(PREVIEW)return `<div class="sembed ph" style="height:${h}px"><div>${ic(a.icon,'i')}<b>${esc(a.name)}</b><span class="note">Loads here in the published portal.</span></div></div>`;
+  return `<div class="sembed" style="height:${h}px"><iframe src="${esc(a.url)}" title="${esc(a.name)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; geolocation"></iframe></div>`}
 function introHero(){
   const D=DATA,n=D?D.tx.length:null,ins=D?Object.keys(D.latest).length:null,crit=D?Object.values(D.latest).filter(i=>(i.RISK_SCORE??0)>75).length:null;
   const st=(v,l)=>`<div><b>${v??'—'}</b><span>${l}</span></div>`;
   return `<section class="ihero">
    <div class="hlogos"><div class="squ"><img src="assets/img/squ-emblem.webp" alt="Sultan Qaboos University emblem"><div><b>Sultan Qaboos University</b><span>College of Arts and Social Sciences</span></div></div><span class="hsep"></span><img src="assets/img/stis-logo.webp" alt="STIS" class="hst"></div>
-   <div class="hk">GIS Web course · GEOG4792 · Department of Geography</div>
+   <div class="hk">GIS Web course · Department of Geography – Geographic Information Systems</div>
    <h1 class="ht">Smart Transformer Inspection System</h1>
    <p class="hl">A GIS solution that turns paper-based transformer inspections into a live, map-based workflow: from the field form to the Health Index, the risk map, the automatic report and the decision dashboard.</p>
-   <div class="hp"><div><span>Presented by</span><b>Al-Moatez Abdullah Alazri</b><b>Almoatasem Saif Aldafaie</b></div><div><span>Supervisor</span><b>Dr. Ayman Al-Bimani</b></div><div><span>In collaboration with</span><b>Nama Electricity Distribution Company (NEDC)</b></div></div>
+   <div class="hp"><div><span>Prepared by</span><b>Almoatasem Saif Aldafaie</b><b>Al-Moatez Abdullah Alazri</b></div><div><span>Supervised by</span><b>Dr. Ayman Al-Bimani</b></div><div><span>Presented to</span><b>Nama Electricity Distribution Company (NEDC)</b></div><div><span>Date</span><b>December 15, 2026</b></div></div>
    <div class="hstats">${st(n,'Transformers mapped')}${st(ins,'Transformers inspected')}${st(D?D.ins.length:null,'Inspection records')}${st(crit,'Critical now')}</div>
   </section>
-  <div class="grid two hstory">
-   <div class="card hch"><span class="hn">THE CHALLENGE</span><h2>Hundreds of transformers.<br>One critical question.</h2>
-    <ul class="hq"><li>Which transformer needs attention first?</li><li>Which assets show signs of deterioration?</li><li>Where are the highest-risk cases?</li><li>How can inspection data support faster decisions?</li></ul></div>
-   <div class="card hvis"><span class="hn">OUR VISION</span><h2>From the field to the decision</h2>
-    <div class="vsteps">${[['form','Field','The engineer inspects the transformer with a Survey123 form, on site.'],['map','Data','Each inspection is saved in ArcGIS Online and linked to its transformer.'],['gauge','Intelligence','Health Index, Risk Score, maps, dashboards and the AI assistant turn records into insight.'],['target','Decision','Crews go first where the risk is highest.']].map(([i,t,d],k)=>`<div class="vs"><div class="vi">${ic(i)}</div><div><b>${t}</b><span class="note">${d}</span></div></div>${k<3?'<div class="va">↓</div>':''}`).join('')}</div></div>
-  </div>
-  <div class="card hvid"><div class="wshead" style="margin:0 0 10px"><div><h3 style="margin:0">The field inspection story</h3><div class="note">One minute, from the engineer on site to the decision on the map</div></div></div>
-   <video controls preload="metadata" playsinline poster="assets/img/story-poster.webp"><source src="assets/video/stis-story.mp4" type="video/mp4">Your browser cannot play this video.</video></div>
-  <div class="card heco"><span class="hn">ONE CONNECTED ECOSYSTEM</span><h2>NEDC Transformer Inspection System workflow</h2><p class="note" style="margin:0 0 10px">Select a component to open it in the portal.</p><div class="ecoi"><img src="assets/img/ecosystem.webp" alt="NEDC Transformer Inspection System workflow: GIS database and data preparation, ArcGIS Online hosted feature layer, web map, Survey123, field inspection, inspection saved and linked to the transformer, then GIS dashboard, Power BI, Make.com automation with PDF report and email, AI assistant, and Experience Builder">${ECO_HOT.map(([x,y,h,l,w])=>`<a href="#${h}" style="left:${(x/1198*100).toFixed(2)}%;top:${(y/679*100).toFixed(2)}%${w?`;width:${w}%`:''}" title="${l}" aria-label="${l}"></a>`).join('')}</div></div>
-  <div class="hgo"><button class="btn pri" data-scroll="opsTop">Operations overview ↓</button></div>`;
+  <div class="card hvid"><video controls preload="metadata" playsinline poster="assets/img/story-poster.webp"><source src="assets/video/stis-story.mp4" type="video/mp4">Your browser cannot play this video.</video><p class="note" style="margin:8px 2px 0">The NEDC transformer inspection system: GIS mapping, transformer locations and field inspection. Presented to Nama Electricity Distribution Company (NEDC).</p></div>`;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-scroll]');if(b)document.getElementById(b.dataset.scroll)?.scrollIntoView({behavior:'smooth',block:'start'})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-scroll]');if(b){e.preventDefault();document.getElementById(b.dataset.scroll)?.scrollIntoView({behavior:'smooth',block:'start'})}});
+let SNIO=null;
+function storyNavInit(){
+  const nav=$('snav');if(!nav)return;if(SNIO)SNIO.disconnect();
+  SNIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.scroll===e.target.id));const on=nav.querySelector('a.on');if(on)nav.scrollTo({left:on.offsetLeft-40,behavior:'smooth'})}})},{rootMargin:'-30% 0px -60% 0px'});
+  SNAV.forEach(([id])=>{const el=$(id);if(el)SNIO.observe(el)});
+}
 function overview(){
   const total=apps.length,conf=apps.filter(a=>a.url).length,auth=apps.filter(a=>a.status==='auth').length,missing=apps.filter(a=>!a.url).length;
   const alerts=[...apps.filter(a=>!a.url).map(a=>[a.name+' needs a URL','none']),...apps.filter(a=>a.status==='auth').map(a=>[a.name+' requires '+a.auth+' sign-in','auth']),...(apis.length?[]:[['No APIs configured in the API Center','none']])];
-  return `${introHero()}<h1 id="opsTop">Operations overview</h1><p class="lead">Live condition of the NEDC transformer network, followed by every connected platform.</p>${liveBlock()}
-  <div class="grid kpis">
+  setTimeout(storyNavInit,50);
+  return `${introHero()}
+  <nav class="snav" id="snav" aria-label="Story sections">${SNAV.map(([id,t],k)=>`<a href="#overview" data-scroll="${id}" class="${k?'':'on'}">${t}</a>`).join('')}</nav>
+  ${sec('s-challenge','','The Challenge',`<div class="card hch"><h3 class="big">Hundreds of transformers.<br>One critical question.</h3><ul class="hq"><li>Which transformer needs attention first?</li><li>Which assets show signs of deterioration?</li><li>Where are the highest-risk cases?</li><li>How can inspection data support faster decisions?</li></ul></div>`,'assets')}
+  ${sec('s-vision','','Our Vision',`<div class="card"><div class="vflow">${[['form','Field','The engineer inspects the transformer on site with Survey123.'],['map','Data','Each inspection is saved in ArcGIS Online and linked to its transformer.'],['gauge','Intelligence','Health Index, Risk Score, maps, dashboards and AI turn records into insight.'],['target','Decision','Crews go first where the risk is highest.']].map(([i,t,d],k)=>`${k?'<span class="vfa">→</span>':''}<div class="vfs"><div class="vi">${ic(i)}</div><b>${t}</b><span class="note">${d}</span></div>`).join('')}</div></div>`)}
+  ${sec('s-eco','','One Connected Ecosystem',`<div class="card heco"><p class="note" style="margin:0 0 10px">Select a component to open it in the portal.</p><div class="ecoi"><img src="assets/img/ecosystem.webp" alt="NEDC Transformer Inspection System workflow: GIS database and data preparation, ArcGIS Online hosted feature layer, web map, Survey123, field inspection, inspection saved and linked to the transformer, then GIS dashboard, Power BI, Make.com automation with PDF report and email, AI assistant, and Experience Builder">${ECO_HOT.map(([x,y,h,l,w])=>`<a href="#${h}" style="left:${(x/1198*100).toFixed(2)}%;top:${(y/679*100).toFixed(2)}%${w?`;width:${w}%`:''}" title="${l}" aria-label="${l}"></a>`).join('')}</div></div>`)}
+  ${sec('s-field','Smart Field Inspection','It starts in the field',`<div class="grid two"><div class="card"><ul class="hq ticks"><li>Structured condition assessment</li><li>Oil leakage recording</li><li>Severity and location</li><li>Field observations</li><li>Recommended actions</li><li>Photo attachments</li></ul><p class="quote">Submit once. Use the data everywhere.</p></div>
+    <div class="card"><h3>Location-checked inspections</h3><p class="note" style="line-height:1.6">In this portal, <b>Start inspection</b> reads the inspector's GPS first. The Survey123 form opens only within ${GEOFENCE_M} m of the transformer, and the check-in position and distance are saved with the inspection.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${more('survey')}${more('planner')}</div></div></div>`,'survey')}
+  ${sec('s-risk','','Turning Inspection Data into Priority',`<div class="card"><p style="margin:0 0 14px;line-height:1.6;font-size:15.5px">The <b style="color:var(--acc)">Risk Score</b> shows how critical the transformer condition is. It is calculated from the Health Index and inspection results such as oil leakage, corrosion, overheating, bushing condition, and cable condition.</p>
+    <div class="rband">${BANDS.map(b=>`<div style="--c:${b[3]}"><b>${b[1]}–${b[2]}</b><span>${b[0]} Risk</span></div>`).join('')}</div>
+    <p class="note" style="margin:14px 0 6px">A higher Risk Score means the transformer requires more attention, maintenance, or inspection priority.</p><div class="formula">Risk Score = 100 − Health Index</div></div>`,'health')}
+  ${sec('s-map','','Interactive Web Map',`<p class="lead" style="margin-top:-4px">NEDC Transformer Inspection Map with live inspection data. Select a transformer to see its latest inspection.</p>${liveBlock()}`,'webmap')}
+  ${sec('s-make','','Automated Reporting – Make.com',`<p class="lead" style="margin-top:-4px">This workflow automatically creates a report from Survey123 data, downloads the report, and sends it by email.</p>${makeFlow()}
+    <div class="card" style="margin-top:16px"><h3>Transformer Inspection Report Template</h3><p class="note" style="margin:0 0 12px">The template is used in the Make.com automation to generate a standardized inspection report from Survey123 data. Drag to compare it with a final report generated from a real inspection: assessment results, risk score, health index and photos.</p>
+     <div class="rpcmp" style="--p:${RPV}%"><img src="assets/img/report-template.webp" alt="Report template with placeholders"><div class="rpafter"><img src="assets/img/report-pdf.webp" alt="Generated PDF report for one inspection"></div><span class="rpl l">Template</span><span class="rpl r">Generated PDF</span><input type="range" min="0" max="100" value="${RPV}" id="rpSl" aria-label="Compare template and generated PDF"></div>
+     <div class="wshead" style="margin:10px 0 0;justify-content:center"><button class="btn" data-rp="0">Template</button><button class="btn" data-rp="50">Side by side</button><button class="btn" data-rp="100">Generated PDF</button></div></div>`,'api')}
+  ${sec('s-dash','','Dashboards and Analysis',`<div class="card"><div class="shd sm"><div><h3>GIS Dashboard</h3><p class="note" style="margin:0">A clear overview of transformer inspections, asset condition, health index, risk score, and maintenance priorities.</p></div>${more('agoldash')}</div>${storyEmbed('agoldash',560)}</div>
+    <div class="card" style="margin-top:16px"><div class="shd sm"><div><h3>Power BI Dashboard</h3><p class="note" style="margin:0">An executive overview of transformer condition, risk levels, inspection trends, and high-risk assets for better maintenance decisions.</p></div>${more('bi')}</div></div>`)}
+  ${sec('s-exb','','Experience Builder',`<div class="card"><p class="note" style="margin:0 0 10px">NEDC Transformer Inspection System: an integrated GIS platform for transformer inspection, monitoring, and asset management.</p>${storyEmbed('exb',600)}</div>`,'exb')}
+  ${sec('s-ai','','AI Assistant',`<div class="card aiq"><h3 class="big">What if users did not have to search for the data?<br><span>What if they could simply ask the system?</span></h3><p class="note">NEDC AI Assistant: AI-powered access to transformer information, inspection insights, and GIS support, connected to the live data.</p><div style="margin-top:12px">${more('ai')}</div></div>`,'ai')}
+  ${sec('s-why','','Why Does This Matter?',`<div class="card why"><h3>From information to decision</h3><p>Our objective was therefore not simply to build another inspection form: it was to create a workflow where field information can move toward decision making.</p><p>But electrical assets do not exist in isolation. The environment matters too.</p>
+    <p class="concl">In conclusion, this project has achieved its main objectives and demonstrated a practical approach to improving transformer inspection and data management. The final outcome provides a clear foundation for more efficient field operations and better decision-making. We hope this work can contribute to future improvements and further development within the organization.</p></div>
+    <div class="card" style="margin-top:16px"><h3>Acknowledgements</h3><p class="note" style="margin:0;line-height:1.6">Special thanks to Dr. Ayman Al-Bimani and the Department for their support, guidance, and valuable contribution throughout this project.</p><p class="note" style="margin:8px 0 0">Project developed as part of the GIS Web course, Department of Geography, Sultan Qaboos University.</p></div>`)}
+  ${sec('s-status','','Portal status',`<div class="grid kpis">
     <div class="card kpi"><div class="v">${total}</div><div class="l">Registered applications</div></div>
     <div class="card kpi"><div class="v">${conf}</div><div class="l">Applications with a link</div></div>
     <div class="card kpi"><div class="v">${auth}</div><div class="l">Need sign-in</div></div>
@@ -61,7 +86,6 @@ function overview(){
       <div class="card"><h3>Notifications</h3>${alerts.map(([t,s])=>`<div class="row"><span class="dot" style="background:${STATUS[s][1]}"></span>${esc(t)}</div>`).join('')||'<div class="note">Everything is configured.</div>'}</div>
       <div class="card"><h3>Recent activity</h3>${activity.length?activity.map(x=>`<div class="row">${esc(x.t)}<small>${ago(x.at)}</small></div>`).join(''):'<div class="note">Activity in this browser appears here as you open workspaces.</div>'}</div>
     </div>
-  </div>`;
+  </div>`,'registry')}`;
 }
-
 const workspaceLite=list=>`<div class="grid tiles">${list.map(a=>`<div class="card tile"><div class="top"><div class="ico">${ic(a.icon)}</div><b style="font-size:14px">${esc(a.name)}</b></div><p>${esc(a.desc)}</p>${pill(a.status)}${a.url?`<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">${ic('ext')}Launch</a>`:''}</div>`).join('')}</div>`;
