@@ -13,7 +13,7 @@ function surveyLink(t,dev,d){
   Object.entries(f).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!==''&&!u.searchParams.get('field:'+k))u.searchParams.set('field:'+k,v)});
   if(dev){u.searchParams.set('field:checkin_x',dev[0].toFixed(6));u.searchParams.set('field:checkin_y',dev[1].toFixed(6));u.searchParams.set('field:checkin_dist_m',d.toFixed(1))}
   u.searchParams.set('field:asset_x',t.x.toFixed(6));u.searchParams.set('field:asset_y',t.y.toFixed(6));
-  return u.toString();
+  return u.origin+u.pathname+'?'+[...u.searchParams].map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');   // keep "field:" readable, like the popup link
 }
 function bestFix(ms=15000){
   return new Promise((ok,no)=>{
