@@ -18,7 +18,7 @@ Layer 1 is already live in the portal. Layer 2 has to be added to the survey in 
 - Reads the device GPS (high accuracy, best fix within 15 s).
 - Refuses the check when the GPS accuracy is worse than **25 m**.
 - Opens the Survey123 form only when the device is within **30 m** of the transformer.
-- Pre-fills the form with the asset fields, plus `asset_x`, `asset_y`, `checkin_x`, `checkin_y` and `checkin_dist_m`.
+- Pre-fills the form with the same asset fields as the web map popup link (facility ID, NEDC ID, manufacturer, model, kVA, installation, age, district, governorate, flood risk), plus `asset_x`, `asset_y`, `checkin_x`, `checkin_y` and `checkin_dist_m`.
 
 You can change the limits at the top of `assets/js/geofence.js` (`GEOFENCE_M`, `GPS_MAX_ACC_M`).
 
@@ -65,3 +65,7 @@ The portal's **Start inspection** button already passes these values.
 - Phone GPS is usually accurate to 5–15 m in open sky and worse near buildings. 30 m allows for that.
 - A determined user with a location-spoofing app can fake GPS. The two layers stop casual inspections from home, and `DIST_M` / `GPS_ACC` leave an audit trail you can review.
 - `asset_x` / `asset_y` arrive in the link, so someone could edit them. For a stricter setup, read the transformer location inside the form from the feature layer (a custom JavaScript function with `pulldata("@javascript")`) rather than from the link.
+
+## Off-site demo button
+
+When the inspector is farther than 30 m, the dialog also offers **Open off-site (demo)**. It opens the same pre-filled form for demonstrations and training, and adds `checkin_offsite=yes` together with the real `checkin_dist_m`, so an off-site record can always be told apart. Remove the button in `assets/js/geofence.js` for production use.

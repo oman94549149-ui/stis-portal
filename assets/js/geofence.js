@@ -3,11 +3,18 @@ const GEOFENCE_M=30;          // maximum distance between the inspector and the 
 const GPS_MAX_ACC_M=25;       // reject GPS fixes less accurate than this
 const SURVEY_URL='https://survey123.arcgis.com/share/637eb3dff56e498eb54ec2251a1b453f';
 const distM=(a,b)=>hav(a,b)*1000;
-function surveyLink(t,dev,d){
-  const p=['open=web'];
-  const f={TX_GUID:t.gid,asset_facilityid:t.fac,asset_nedc_id:t.nedc?'ZONE2_'+t.nedc:'',asset_manufacturer:t.manu,asset_ratedkva:t.kva??'',asset_district:t.dist,asset_governorate:t.gov||'',asset_x:t.x?.toFixed(6),asset_y:t.y?.toFixed(6),checkin_x:dev[0].toFixed(6),checkin_y:dev[1].toFixed(6),checkin_dist_m:d.toFixed(1)};
-  Object.entries(f).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=='')p.push('field:'+k+'='+encodeURIComponent(v))});
-  return SURVEY_URL+'?'+p.join('&');
+// Same pre-filled fields as the web map popup link (transformer, manufacturer, model, rating, age, district…),
+// plus the check-in position and distance.
+let GF_BASE={};               // popup link of a transformer, when the inspection was started from the web map popup
+function surveyLink(t,dev,d,offsite){
+  const f={TX_GUID:t.gid,asset_facilityid:t.fac,asset_nedc_id:t.rawNedc||(t.nedc?'ZONE2_'+t.nedc:''),asset_manufacturer:t.manu,asset_model:t.model,asset_ratedkva:t.kva,asset_installation:t.inst,asset_age:t.age,asset_district:t.dist,asset_governorate:t.gov,asset_flood_risk:t.flood};
+  let u;try{u=new URL(GF_BASE[t.gid]||SURVEY_URL)}catch(_){u=new URL(SURVEY_URL)}
+  if(!u.searchParams.has('open'))u.searchParams.set('open','web');
+  Object.entries(f).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!==''&&!u.searchParams.get('field:'+k))u.searchParams.set('field:'+k,v)});
+  if(dev){u.searchParams.set('field:checkin_x',dev[0].toFixed(6));u.searchParams.set('field:checkin_y',dev[1].toFixed(6));u.searchParams.set('field:checkin_dist_m',d.toFixed(1))}
+  u.searchParams.set('field:asset_x',t.x.toFixed(6));u.searchParams.set('field:asset_y',t.y.toFixed(6));
+  if(offsite)u.searchParams.set('field:checkin_offsite','yes');
+  return u.toString();
 }
 function bestFix(ms=15000){
   return new Promise((ok,no)=>{
@@ -27,7 +34,7 @@ async function startInspection(gid){
     const p=await bestFix();const dev=[p.coords.longitude,p.coords.latitude],acc=p.coords.accuracy,d=distM(dev,[t.x,t.y]);
     const nav=`https://www.google.com/maps/dir/?api=1&destination=${t.y.toFixed(6)},${t.x.toFixed(6)}`;
     if(acc>GPS_MAX_ACC_M){$('gfMsg').innerHTML=`<b style="color:var(--warn)">GPS accuracy is ${Math.round(acc)} m.</b> It must be ${GPS_MAX_ACC_M} m or better. Move to open sky, wait a few seconds, and try again.<div style="margin-top:12px"><button class="btn pri" data-inspect="${esc(gid)}">Try again</button></div>`;return}
-    if(d>GEOFENCE_M){$('gfMsg').innerHTML=`<b style="color:var(--err)">You are ${d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km'} from this transformer.</b> Move within ${GEOFENCE_M} m to open the inspection form.<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn pri" href="${nav}" target="_blank" rel="noopener">Navigate to the transformer</a><button class="btn" data-inspect="${esc(gid)}">Check again</button></div>`;return}
+    if(d>GEOFENCE_M){$('gfMsg').innerHTML=`<b style="color:var(--err)">You are ${d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km'} from this transformer.</b> Move within ${GEOFENCE_M} m to open the inspection form.<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn pri" href="${nav}" target="_blank" rel="noopener">Navigate to the transformer</a><a class="btn" href="${esc(surveyLink(t,dev,d,true))}" target="_blank" rel="noopener" title="Opens the pre-filled form. The record keeps your real distance and is marked as off-site.">Open off-site (demo)</a><button class="btn" data-inspect="${esc(gid)}">Check again</button></div>`;return}
     const url=surveyLink(t,dev,d);
     $('gfMsg').innerHTML=`<b style="color:var(--ok)">Location confirmed: ${d.toFixed(0)} m from the transformer (GPS ±${Math.round(acc)} m).</b><div style="margin-top:12px"><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">Open the inspection form</a></div>`;
     try{window.open(url,'_blank','noopener')}catch(e){}
@@ -44,5 +51,5 @@ document.addEventListener('click',async e=>{
   let g='';try{g=new URL(a.href).searchParams.get('field:TX_GUID')||''}catch(_){}
   g=g.replace(/[{}]/g,'').toLowerCase();
   const D=await ensureData();const t=D&&D.tx.find(x=>String(x.gid||'').replace(/[{}]/g,'').toLowerCase()===g);
-  if(t)startInspection(t.gid);else gfModal('<h3 style="margin:0 0 8px">Start inspection</h3><p class="note">This transformer could not be matched to the portal data, so the location check cannot run. Refresh the data and try again.</p>');
+  if(t){GF_BASE[t.gid]=a.href;startInspection(t.gid)}else gfModal('<h3 style="margin:0 0 8px">Start inspection</h3><p class="note">This transformer could not be matched to the portal data, so the location check cannot run. Refresh the data and try again.</p>');
 },true);
