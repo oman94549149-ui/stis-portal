@@ -124,3 +124,13 @@ npm start
 - No passwords, keys or tokens are stored anywhere in this repository.
 - Values read from services are escaped before display.
 - The Node server sends a Content-Security-Policy that lists only the hosts the portal uses. It also never serves the `server/` folder.
+
+## Install as an app
+
+The portal is a Progressive Web App (manifest, icons and a service worker).
+
+- **Computer (Chrome or Edge):** open the site and press **Install app** in the header, or the install icon in the address bar. STIS opens in its own window and appears in the Start menu or Applications.
+- **Android (Chrome):** menu ⋮ → **Install app** (or **Add to Home screen**).
+- **iPhone / iPad (Safari):** Share → **Add to Home Screen**.
+
+Live data, maps and dashboards still need an internet connection; the portal shell opens from the cache when offline.

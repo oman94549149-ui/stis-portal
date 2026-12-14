@@ -89,3 +89,10 @@ $('themeBtn').onclick=()=>{const r=document.documentElement;const cur=r.dataset.
 document.documentElement.dataset.theme=store.get("portal.theme","dark");
 window.addEventListener('hashchange',route);
 route();
+
+// Installable app: register the service worker on the published site (not in previews).
+if('serviceWorker' in navigator&&!PREVIEW&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let INSTP=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTP=e;const b=$('instBtn');if(b)b.hidden=false});
+$('instBtn')?.addEventListener('click',async()=>{if(!INSTP)return;INSTP.prompt();await INSTP.userChoice.catch(()=>{});INSTP=null;$('instBtn').hidden=true});
+addEventListener('appinstalled',()=>{const b=$('instBtn');if(b)b.hidden=true;log('Installed STIS as an app')});
