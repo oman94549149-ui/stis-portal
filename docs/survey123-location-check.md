@@ -66,6 +66,7 @@ The portal's **Start inspection** button already passes these values.
 - A determined user with a location-spoofing app can fake GPS. The two layers stop casual inspections from home, and `DIST_M` / `GPS_ACC` leave an audit trail you can review.
 - `asset_x` / `asset_y` arrive in the link, so someone could edit them. For a stricter setup, read the transformer location inside the form from the feature layer (a custom JavaScript function with `pulldata("@javascript")`) rather than from the link.
 
-## Off-site demo button
+## Where the check applies
 
-When the inspector is farther than 30 m, the dialog also offers **Open off-site (demo)**. It opens the same pre-filled form for demonstrations and training, and adds `checkin_offsite=yes` together with the real `checkin_dist_m`, so an off-site record can always be told apart. Remove the button in `assets/js/geofence.js` for production use.
+- **Web Map, Transformer Explorer, Spatial Analysis and the web map popup link:** the form opens only within 30 m of the transformer.
+- **Overview map:** the form opens directly, pre-filled, without the location check, so the system can be presented anywhere.
