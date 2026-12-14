@@ -56,7 +56,7 @@ function spatialView(){
 let SAV=null;
 function initSpatialMap(){
   const el=$('samap');if(!el||PREVIEW)return;const D=DATA,R=saRun(D);
-  loadSDK().then(()=>window.require(['esri/Map','esri/views/MapView','esri/Graphic','esri/layers/GraphicsLayer','esri/layers/TileLayer','esri/Basemap','esri/geometry/Circle','esri/widgets/Home'],(EMap,MapView,Graphic,GraphicsLayer,TileLayer,Basemap,Circle,Home)=>{
+  loadSDK().then(()=>window.require(['esri/Map','esri/views/MapView','esri/Graphic','esri/layers/GraphicsLayer','esri/layers/TileLayer','esri/Basemap','esri/geometry/Circle','esri/widgets/Home','esri/widgets/Locate'],(EMap,MapView,Graphic,GraphicsLayer,TileLayer,Basemap,Circle,Home,Locate)=>{
     if(!$('samap'))return;
     const dark=(document.documentElement.dataset.theme||'dark')==='dark',g=new GraphicsLayer(),inS=new Map(R.inside);
     R.src.forEach(s=>g.add(new Graphic({geometry:new Circle({center:{type:'point',longitude:s.x,latitude:s.y},radius:SA.r,radiusUnit:'meters',geodesic:true,numberOfPoints:72}),symbol:{type:'simple-fill',color:[229,72,77,0.14],outline:{color:'#e5484d',width:1.5,style:'dash'}}})));
@@ -65,7 +65,7 @@ function initSpatialMap(){
     R.src.forEach(s=>g.add(new Graphic({geometry:{type:'point',longitude:s.x,latitude:s.y},symbol:{type:'simple-marker',color:'#e5484d',size:14,outline:{color:'#0b1424',width:2}},popupTemplate:{title:`${s.fac} · ZONE2_${s.nedc}`,content:`Risk ${D.latest[s.gid].RISK_SCORE} · ${s.n.length} transformers within ${fmtM(SA.r)}, ${s.n.filter(([t])=>!D.latest[t.gid]).length} never inspected`}})));
     const pl=new GraphicsLayer(),rings=R.src.map(t=>{const r=new Graphic({geometry:{type:'point',longitude:t.x,latitude:t.y},symbol:{type:'simple-marker',color:[229,72,77,0.25],size:14,outline:{color:[229,72,77,0.9],width:2}}});pl.add(r);return r});
     const view=new MapView({container:'samap',map:new EMap({basemap:darkBasemap(TileLayer,Basemap,dark),layers:[g,pl]}),center:[57.72,23.13],zoom:10,constraints:{snapToZoom:false}});
-    view.ui.add(new Home({view}),'top-left');
+    view.ui.add(new Home({view}),'top-left');view.ui.add(new Locate({view,scale:5000}),'top-left');
     if(rings.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const t0=performance.now();const tick=now=>{if(view.destroyed||!document.body.contains(view.container))return;const k=((now-t0)/1400)%1,a=0.9*(1-k);rings.forEach(r=>{r.symbol={type:'simple-marker',color:[229,72,77,0.22*(1-k)],size:14+k*30,outline:{color:[229,72,77,a],width:2.5}}});requestAnimationFrame(tick)};requestAnimationFrame(tick)}
     view.when(()=>view.goTo(R.src.length?g.graphics.toArray().slice(0,R.src.length):g.graphics.toArray(),{animate:false}).catch(()=>{}));SAV=view;
   })).catch(()=>{el.outerHTML=saSVG(D,R)});

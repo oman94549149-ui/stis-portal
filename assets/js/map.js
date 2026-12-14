@@ -16,30 +16,34 @@ function darkBasemap(TileLayer,Basemap,dark){
 }
 const WEBMAP_ID='9bc3acdee8184f3483bb3d3a19b00d89',WEBMAP_PORTAL='https://medco.maps.arcgis.com';
 let AVHL=null;
+// Overview map: the same NEDC web map as the Web Map page (its own basemap, symbols, popups and widgets),
+// plus selection of a transformer for the detail card and the pulsing Critical rings.
 async function initMap(){
   const el=$('amap');if(!el||PREVIEW)return;
   try{await loadSDK()}catch(e){el.outerHTML=mapSVG(DATA);return}
-  window.require(['esri/WebMap','esri/views/MapView','esri/layers/TileLayer','esri/Basemap','esri/widgets/Legend','esri/widgets/Home','esri/widgets/BasemapToggle','esri/widgets/Expand','esri/layers/GraphicsLayer','esri/Graphic'],(WebMap,MapView,TileLayer,Basemap,Legend,Home,BasemapToggle,Expand,GraphicsLayer,Graphic)=>{
+  window.require(['esri/WebMap','esri/views/MapView','esri/widgets/Legend','esri/widgets/LayerList','esri/widgets/Expand','esri/widgets/Home','esri/widgets/Locate','esri/widgets/BasemapGallery','esri/widgets/ScaleBar','esri/layers/GraphicsLayer','esri/Graphic'],(WebMap,MapView,Legend,LayerList,Expand,Home,Locate,BasemapGallery,ScaleBar,GraphicsLayer,Graphic)=>{
     if(!$('amap'))return;
-    const dark=(document.documentElement.dataset.theme||'dark')==='dark';
-    const sat=new Basemap({baseLayers:[new TileLayer({url:'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer'})],referenceLayers:[new TileLayer({url:'https://services.arcgisonline.com/arcgis/rest/services/Reference/World_Boundaries_and_Places/MapServer'})],title:'Imagery',id:'stis-sat'});
     const map=new WebMap({portalItem:{id:WEBMAP_ID,portal:{url:WEBMAP_PORTAL}}});
-    const view=new MapView({container:'amap',map,center:[57.72,23.13],zoom:10,constraints:{snapToZoom:false},popup:{dockEnabled:false}});
+    const view=new MapView({container:'amap',map,popup:{dockEnabled:true,dockOptions:{position:'top-right',breakpoint:false}}});
     AV=view;
+    mapWidgets(view,{Legend,LayerList,Expand,Home,Locate,BasemapGallery,ScaleBar});
     map.load().then(()=>{
-      map.basemap=darkBasemap(TileLayer,Basemap,dark);
       const layer=map.allLayers.find(l=>l.type==='feature');if(!layer)return;
       layer.outFields=['*'];AVL=layer;
-      view.ui.add(new Home({view}),'top-left');
-      view.ui.add(new BasemapToggle({view,nextBasemap:sat}),'bottom-right');
-      view.ui.add(new Expand({view,content:new Legend({view}),expandTooltip:'Legend',expanded:innerWidth>900}),'bottom-left');
-      layer.when(()=>layer.queryExtent()).then(r=>{if(r.extent)return view.goTo(r.extent.expand(1.15),{animate:false})}).catch(()=>{}).then(()=>{
-        if(PENDZ){const g=PENDZ;PENDZ=null;highlightTX(g,true)}else if(SELG)highlightTX(SELG,false);
-      });
+      view.when(()=>{if(PENDZ){const g=PENDZ;PENDZ=null;highlightTX(g,true)}else if(SELG)highlightTX(SELG,false)});
       view.on('click',ev=>view.hitTest(ev,{include:[layer]}).then(h=>{const g=h.results[0]?.graphic?.attributes?.GlobalID_1;if(g&&DATA.latest[g])selectTX(g,false)}));
-      addCriticalPulse(view,GraphicsLayer,Graphic);
+      view.when(()=>addCriticalPulse(view,GraphicsLayer,Graphic)).catch(()=>{});
     }).catch(()=>{el.outerHTML=mapSVG(DATA)});
   });
+}
+// Widgets shared by the Overview map and the Web Map page. "Locate" shows the user's own position on the map.
+function mapWidgets(view,W){
+  view.ui.add(new W.Home({view}),'top-left');
+  view.ui.add(new W.Locate({view,scale:5000,goToOverride:(v,o)=>{o.target.scale=5000;return v.goTo(o.target)}}),'top-left');
+  view.ui.add(new W.Expand({view,content:new W.LayerList({view}),expandTooltip:'Layers',group:'tr'}),'top-right');
+  view.ui.add(new W.Expand({view,content:new W.Legend({view}),expandTooltip:'Legend',group:'tr'}),'top-right');
+  view.ui.add(new W.Expand({view,content:new W.BasemapGallery({view}),expandTooltip:'Basemaps',group:'tr'}),'top-right');
+  view.ui.add(new W.ScaleBar({view,unit:'metric'}),'bottom-left');
 }
 function highlightTX(g,zoom){
   if(!AV||!AVL)return;
@@ -61,15 +65,11 @@ setInterval(()=>{if(DATA&&DATA.live&&!document.hidden)loadData()},5*60*1000);
 // Web map from ArcGIS Online, opened with the ArcGIS Maps SDK (keeps the map's own layers, symbols and pop-ups).
 function initWebMap(){
   const el=$('wmap');if(!el)return;
-  loadSDK().then(()=>window.require(['esri/WebMap','esri/views/MapView','esri/widgets/Legend','esri/widgets/LayerList','esri/widgets/Expand','esri/widgets/Home','esri/widgets/BasemapGallery','esri/widgets/ScaleBar','esri/layers/GraphicsLayer','esri/Graphic'],(WebMap,MapView,Legend,LayerList,Expand,Home,BasemapGallery,ScaleBar,GraphicsLayer,Graphic)=>{
+  loadSDK().then(()=>window.require(['esri/WebMap','esri/views/MapView','esri/widgets/Legend','esri/widgets/LayerList','esri/widgets/Expand','esri/widgets/Home','esri/widgets/Locate','esri/widgets/BasemapGallery','esri/widgets/ScaleBar','esri/layers/GraphicsLayer','esri/Graphic'],(WebMap,MapView,Legend,LayerList,Expand,Home,Locate,BasemapGallery,ScaleBar,GraphicsLayer,Graphic)=>{
     if(!$('wmap'))return;
     const map=new WebMap({portalItem:{id:el.dataset.webmap,portal:{url:el.dataset.portal}}});
     const view=new MapView({container:'wmap',map,popup:{dockEnabled:true,dockOptions:{position:'top-right',breakpoint:false}}});
-    view.ui.add(new Home({view}),'top-left');
-    view.ui.add(new Expand({view,content:new LayerList({view}),expandTooltip:'Layers',group:'tr'}),'top-right');
-    view.ui.add(new Expand({view,content:new Legend({view}),expandTooltip:'Legend',group:'tr'}),'top-right');
-    view.ui.add(new Expand({view,content:new BasemapGallery({view}),expandTooltip:'Basemaps',group:'tr'}),'top-right');
-    view.ui.add(new ScaleBar({view,unit:'metric'}),'bottom-left');
+    mapWidgets(view,{Legend,LayerList,Expand,Home,Locate,BasemapGallery,ScaleBar});
     view.when(()=>addCriticalPulse(view,GraphicsLayer,Graphic)).catch(()=>{});
     map.load().catch(e=>{el.innerHTML=`<div class="empty"><div><h4>The web map could not load</h4><p>${esc(e.message||'')}</p></div></div>`});
   })).catch(()=>{el.innerHTML='<div class="empty"><div><h4>The ArcGIS map library could not load</h4><p>Check the internet connection and reload.</p></div></div>'});
